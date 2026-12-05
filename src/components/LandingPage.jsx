@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import brandLogo from '../assets/logo.jpeg';
 import localDemoVideo from '../assets/video/geo.mp4';
+import heroEmployeeImg from '../assets/girl.png';
 
 const LOCAL_DEMO_VIDEO = localDemoVideo;
 
@@ -141,6 +142,50 @@ function BlurredDemoAdBackground() {
 
       {/* Apple-style soft frosted fade into page surface */}
       <div className="absolute inset-0 bg-gradient-to-b from-[#FAFAFA]/75 via-[#FAFAFA]/65 to-[#FAFAFA]" />
+    </div>
+  );
+}
+
+function HeroFloatingEmployee() {
+  return (
+    <div className="relative mx-auto w-full max-w-[380px] sm:max-w-[440px] lg:max-w-[460px] pt-2 select-none">
+      {/* Soft Mint Organic Blob Backdrop */}
+      <svg
+        viewBox="0 0 500 500"
+        aria-hidden="true"
+        className="w-full h-auto text-[#C6E9D5] animate-blob-pulse"
+      >
+        <path
+          fill="currentColor"
+          d="M417.5,311Q389,372,333.5,414.5Q278,457,207.5,445Q137,433,92.5,375.5Q48,318,52.5,244Q57,170,104.5,112Q152,54,225.5,47Q299,40,362.5,82.5Q426,125,436,187.5Q446,250,417.5,311Z"
+        />
+      </svg>
+
+      {/* Motion Accent Lines */}
+      <svg
+        viewBox="0 0 48 48"
+        aria-hidden="true"
+        className="w-8 h-8 sm:w-10 sm:h-10 text-[#1D1D1F] absolute top-6 right-10 sm:right-12"
+      >
+        <path
+          d="M10 30 L18 14 M22 33 L34 20 M28 38 L42 32"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
+      </svg>
+
+      {/* Transparent Cutout Employee Image */}
+      <div className="absolute inset-x-0 bottom-0 flex justify-center items-end pointer-events-none">
+        <img
+          src={heroEmployeeImg}
+          alt="Employee marking attendance on mobile"
+          className="w-[82%] sm:w-[84%] max-h-[390px] sm:max-h-[420px] object-contain object-bottom animate-hero-float drop-shadow-[0_18px_24px_rgba(15,23,42,0.12)]"
+        />
+      </div>
+
+     
+      
     </div>
   );
 }
@@ -337,7 +382,7 @@ export default function LandingPage({ onOpenLogin }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-[#1D1D1F] antialiased selection:bg-[#1D1D1F] selection:text-white">
+    <div className="min-h-screen bg-[#FAFAFA] text-[#1D1D1F] antialiased selection:bg-[#1D1D1F] selection:text-white overflow-x-hidden">
       {/* Top Navbar (Apple Frosted Glass) */}
       <header className="sticky top-0 z-30 bg-[#FAFAFA]/80 backdrop-blur-xl border-b border-black/[0.06]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
@@ -393,76 +438,84 @@ export default function LandingPage({ onOpenLogin }) {
       </header>
 
       <main>
-        {/* Hero Section with Blurred Demo-Ad Background */}
+        {/* Hero Section with Blurred Demo-Ad Background + Floating Girl Cutout */}
         <section className="relative overflow-hidden border-b border-black/[0.06]">
           <BlurredDemoAdBackground />
 
-          <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 sm:pt-24 pb-16 sm:pb-24">
-            <div className="max-w-3xl space-y-6">
-              <div className="inline-flex items-center gap-2 bg-white/90 backdrop-blur-md border border-black/[0.08] rounded-full px-3.5 py-1 text-[11px] font-medium tracking-wide text-[#6E6E73] shadow-2xs">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                <span>NIELIT AGARTALA · WORKFORCE ATTENDANCE</span>
-              </div>
-
-              <h1 className="text-4xl sm:text-5xl lg:text-[3.75rem] font-semibold tracking-[-0.03em] leading-[1.06] text-[#1D1D1F]">
-                Attendance you can{' '}
-                <span className="text-emerald-700">verify.</span>
-                <br />
-                <span className="text-[#6E6E73]">Policies you can trust.</span>
-              </h1>
-
-              <p className="text-sm sm:text-base lg:text-[17px] text-[#424245] max-w-2xl leading-relaxed font-normal">
-                A streamlined attendance platform for{' '}
-                <span className="font-medium text-[#1D1D1F]">
-                  NIELIT Agartala employees
-                </span>{' '}
-                and administrators. Combine GPS geofencing, live selfie capture, and
-                transparent campus rules in one reliable system.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={onOpenLogin}
-                  className="bg-[#1D1D1F] hover:bg-[#333336] text-white font-medium text-sm px-6 py-2.5 rounded-full shadow-xs transition-all cursor-pointer"
-                >
-                  Employee / Admin Login →
-                </button>
-                <button
-                  type="button"
-                  onClick={handleInstallClick}
-                  className="bg-emerald-700 hover:bg-emerald-800 text-white font-medium text-sm px-6 py-2.5 rounded-full shadow-xs transition-all cursor-pointer"
-                >
-                  {isInstalled ? 'App Installed ✓' : 'Install App'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => scrollToSection('how-it-works')}
-                  className="bg-white/90 hover:bg-white text-[#1D1D1F] font-medium text-sm px-6 py-2.5 rounded-full border border-black/[0.08] transition-all cursor-pointer"
-                >
-                  See How It Works
-                </button>
-              </div>
-
-              {installNotice && (
-                <div className="bg-white/95 backdrop-blur-md border border-black/[0.08] text-[#1D1D1F] text-xs rounded-2xl px-4 py-3 max-w-lg shadow-2xs">
-                  {installNotice}
+          <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-20 pb-14 sm:pb-24">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+              {/* Left Column */}
+              <div className="lg:col-span-7 space-y-6">
+                <div className="inline-flex items-center gap-2 bg-white/90 backdrop-blur-md border border-black/[0.08] rounded-full px-3.5 py-1 text-[11px] font-medium tracking-wide text-[#6E6E73] shadow-2xs">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                  <span>NIELIT AGARTALA · WORKFORCE ATTENDANCE</span>
                 </div>
-              )}
 
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-3 border-t border-black/[0.06] text-xs font-medium text-[#6E6E73]">
-                <span className="inline-flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                  GPS Geofence verification
-                </span>
-                <span className="inline-flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                  Privacy-first design
-                </span>
-                <span className="inline-flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                  Audit-ready logs
-                </span>
+                <h1 className="text-4xl sm:text-5xl lg:text-[3.75rem] font-semibold tracking-[-0.03em] leading-[1.06] text-[#1D1D1F]">
+                  Attendance you can{' '}
+                  <span className="text-emerald-700">verify.</span>
+                  <br />
+                  <span className="text-[#6E6E73]">Policies you can trust.</span>
+                </h1>
+
+                <p className="text-sm sm:text-base lg:text-[17px] text-[#424245] max-w-2xl leading-relaxed font-normal">
+                  A streamlined attendance platform for{' '}
+                  <span className="font-medium text-[#1D1D1F]">
+                    NIELIT Agartala employees
+                  </span>{' '}
+                  and administrators. Combine GPS geofencing, live selfie capture, and
+                  transparent campus rules in one reliable system.
+                </p>
+
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={onOpenLogin}
+                    className="bg-[#1D1D1F] hover:bg-[#333336] text-white font-medium text-sm px-6 py-2.5 rounded-full shadow-xs transition-all cursor-pointer"
+                  >
+                    Employee / Admin Login →
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleInstallClick}
+                    className="bg-emerald-700 hover:bg-emerald-800 text-white font-medium text-sm px-6 py-2.5 rounded-full shadow-xs transition-all cursor-pointer"
+                  >
+                    {isInstalled ? 'App Installed ✓' : 'Install App'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection('how-it-works')}
+                    className="bg-white/90 hover:bg-white text-[#1D1D1F] font-medium text-sm px-6 py-2.5 rounded-full border border-black/[0.08] transition-all cursor-pointer"
+                  >
+                    See How It Works
+                  </button>
+                </div>
+
+                {installNotice && (
+                  <div className="bg-white/95 backdrop-blur-md border border-black/[0.08] text-[#1D1D1F] text-xs rounded-2xl px-4 py-3 max-w-lg shadow-2xs">
+                    {installNotice}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-3 border-t border-black/[0.06] text-xs font-medium text-[#6E6E73]">
+                  <span className="inline-flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                    GPS Geofence verification
+                  </span>
+                  <span className="inline-flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                    Privacy-first design
+                  </span>
+                  <span className="inline-flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                    Audit-ready logs
+                  </span>
+                </div>
+              </div>
+
+              {/* Right Column: Floating Girl Cutout + Motion Badges */}
+              <div className="lg:col-span-5">
+                <HeroFloatingEmployee />
               </div>
             </div>
           </div>

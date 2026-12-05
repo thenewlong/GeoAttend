@@ -1,1 +1,52 @@
 @import "tailwindcss";
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes floatBadgeA {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0) rotate(-2deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(0deg);
+  }
+}
+
+@keyframes floatBadgeB {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0) rotate(1deg);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0) rotate(-1deg);
+  }
+}
+
+@keyframes blobPulse {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.03) rotate(2deg);
+  }
+}
+
+.animate-hero-float {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+.animate-badge-a {
+  animation: floatBadgeA 4.2s ease-in-out infinite;
+}
+
+.animate-badge-b {
+  animation: floatBadgeB 4.8s ease-in-out 0.6s infinite;
+}
+
+.animate-blob-pulse {
+  animation: blobPulse 8s ease-in-out infinite;
+}
