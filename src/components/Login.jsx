@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import brandLogo from '../assets/logo.jpeg';
 import { apiRequest, setToken } from '../api/client';
 
-export default function Login({ onLoginSuccess }) {
+export default function Login({ onLoginSuccess, onBack }) {
   const [mode, setMode] = useState('employee'); // 'employee' | 'admin'
   const [identifier, setIdentifier] = useState('employee@geoattend.demo');
   const [password, setPassword] = useState('');
@@ -10,8 +11,52 @@ export default function Login({ onLoginSuccess }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [infoMsg, setInfoMsg] = useState('');
+  const [mounted, setMounted] = useState(false);
+
+  const touchStartX = useRef(null);
+  const touchStartY = useRef(null);
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  // Native phone/browser back button support (without rendering any Back button in UI)
+  useEffect(() => {
+    if (typeof onBack !== 'function') return;
+
+    window.history.pushState({ view: 'login' }, '');
+    const handlePopState = () => {
+      onBack();
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [onBack]);
+
+  // Mobile edge swipe-right gesture to go back naturally
+  const handleTouchStart = (e) => {
+    if (e.touches.length !== 1) return;
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
+  };
+
+  const handleTouchEnd = (e) => {
+    if (typeof onBack !== 'function' || touchStartX.current === null) return;
+    const endX = e.changedTouches[0].clientX;
+    const endY = e.changedTouches[0].clientY;
+    const deltaX = endX - touchStartX.current;
+    const deltaY = Math.abs(endY - (touchStartY.current || 0));
+
+    if (touchStartX.current < 48 && deltaX > 85 && deltaY < 60) {
+      onBack();
+    }
+    touchStartX.current = null;
+    touchStartY.current = null;
+  };
 
   const switchMode = (nextMode) => {
+    if (nextMode === mode) return;
     setMode(nextMode);
     setError('');
     setInfoMsg('');
@@ -68,39 +113,93 @@ export default function Login({ onLoginSuccess }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-slate-900 antialiased selection:bg-slate-900 selection:text-white px-4 py-8 flex items-center justify-center">
-      <div className="w-full max-w-md bg-white border border-slate-200/90 rounded-xl p-6 sm:p-8 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.12)] space-y-6">
-        <div className="space-y-1.5 border-b border-slate-100 pb-4">
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-emerald-700">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-            <span>{mode === 'admin' ? 'Admin Console' : 'Workforce Portal'}</span>
+    <div
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      className="relative min-h-screen bg-[#FAFAFA] text-[#1D1D1F] antialiased selection:bg-[#1D1D1F] selection:text-white px-4 py-8 flex items-center justify-center overflow-hidden"
+    >
+      {/* Subtle Ambient Motion-Graphic Backdrop */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute -top-24 -right-20 w-80 h-80 rounded-full bg-emerald-400/15 blur-3xl animate-pulse" />
+        <div className="absolute -bottom-24 -left-20 w-80 h-80 rounded-full bg-slate-300/25 blur-3xl" />
+      </div>
+
+      {/* Main Apple + Swiss Auth Card */}
+      <div
+        className={`relative z-10 w-full max-w-md bg-white/95 backdrop-blur-xl border border-black/[0.08] rounded-3xl p-6 sm:p-8 shadow-[0_20px_45px_-18px_rgba(15,23,42,0.12),0_2px_6px_rgba(15,23,42,0.03)] space-y-6 transition-all duration-500 ease-out ${
+          mounted ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-5 scale-[0.98]'
+        }`}
+      >
+        {/* Brand & Header */}
+        <div className="space-y-3 border-b border-black/[0.06] pb-5">
+          <div className="flex items-center justify-between gap-2">
+            <img
+              src={brandLogo}
+              alt="GeoAttend"
+              className="h-7 sm:h-8 w-auto max-w-[130px] object-contain"
+            />
+            <span className="inline-flex items-center gap-1.5 bg-[#F5F5F7] border border-black/[0.06] rounded-full px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-[#424245]">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
+              <span>NIELIT Agartala</span>
+            </span>
           </div>
-          <h2 className="text-2xl sm:text-[28px] font-semibold tracking-[-0.025em] text-slate-950">
-            {mode === 'admin' ? 'Administrator sign in' : 'Employee sign in'}
-          </h2>
-          <p className="text-xs sm:text-[13px] text-slate-500">
-            {mode === 'admin'
-              ? 'Sign in to manage policies, geofence settings, and staff logs.'
-              : 'Sign in with your assigned credentials to mark campus attendance.'}
-          </p>
+
+          <div className="space-y-1 pt-1">
+            <h2 className="text-2xl sm:text-[28px] font-semibold tracking-[-0.03em] text-[#1D1D1F] transition-all duration-300">
+              {mode === 'admin' ? 'Administrator sign in' : 'Employee sign in'}
+            </h2>
+            <p className="text-xs sm:text-[13px] text-[#6E6E73] leading-relaxed">
+              {mode === 'admin'
+                ? 'Manage campus policies, geofence radius, and attendance logs.'
+                : 'Sign in with your assigned credentials to mark campus attendance.'}
+            </p>
+          </div>
+
+          {/* Animated Apple-Style Segmented Switcher */}
+          <div className="relative grid grid-cols-2 bg-[#F5F5F7] p-1 rounded-full border border-black/[0.06] mt-2">
+            <div
+              aria-hidden="true"
+              className={`absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-full bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)] border border-black/[0.05] transition-transform duration-300 ease-out ${
+                mode === 'admin' ? 'translate-x-[calc(100%+4px)]' : 'translate-x-0'
+              }`}
+            />
+            <button
+              type="button"
+              onClick={() => switchMode('employee')}
+              className={`relative z-10 py-1.5 text-xs font-semibold rounded-full transition-colors cursor-pointer ${
+                mode === 'employee' ? 'text-[#1D1D1F]' : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+              }`}
+            >
+              Employee
+            </button>
+            <button
+              type="button"
+              onClick={() => switchMode('admin')}
+              className={`relative z-10 py-1.5 text-xs font-semibold rounded-full transition-colors cursor-pointer ${
+                mode === 'admin' ? 'text-[#1D1D1F]' : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+              }`}
+            >
+              Administrator
+            </button>
+          </div>
         </div>
 
         {error && (
-          <div className="p-3 rounded-lg bg-amber-50 border border-amber-300/80 text-amber-950 text-xs font-medium">
+          <div className="p-3.5 rounded-2xl bg-rose-50/90 border border-rose-200 text-rose-800 text-xs font-medium animate-[fadeIn_0.25s_ease-out]">
             {error}
           </div>
         )}
 
         {infoMsg && (
-          <div className="p-3 rounded-lg bg-emerald-50/80 border border-emerald-200/90 text-emerald-900 text-xs font-medium">
+          <div className="p-3.5 rounded-2xl bg-emerald-50/90 border border-emerald-200 text-emerald-900 text-xs font-medium animate-[fadeIn_0.25s_ease-out]">
             {infoMsg}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Identifier Field */}
-          <div>
-            <label className="block text-xs sm:text-[13px] font-medium text-slate-700 mb-1.5">
+          <div className="space-y-1.5">
+            <label className="block text-xs font-medium text-[#424245]">
               {mode === 'admin' ? 'Admin ID or email' : 'Employee ID or email'}
             </label>
             <input
@@ -108,98 +207,76 @@ export default function Login({ onLoginSuccess }) {
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
               placeholder={mode === 'admin' ? 'admin@geoattend.demo' : 'employee@geoattend.demo'}
-              className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all"
+              className="w-full bg-[#FAFAFA] focus:bg-white border border-black/[0.1] rounded-xl px-3.5 py-2.5 text-sm text-[#1D1D1F] placeholder:text-[#86868B] focus:outline-none focus:border-[#1D1D1F] focus:ring-4 focus:ring-black/[0.04] transition-all"
             />
           </div>
 
-          {/* Password Field + Show Toggle Button */}
-          <div>
-            <label className="block text-xs sm:text-[13px] font-medium text-slate-700 mb-1.5">
-              Password
-            </label>
-            <div className="flex items-stretch gap-2">
+          {/* Password Field */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <label className="block text-xs font-medium text-[#424245]">Password</label>
+              <button
+                type="button"
+                onClick={() => {
+                  setError('');
+                  setInfoMsg('Password reset ke liye apne NIELIT GeoAttend Administrator se sampark karein.');
+                }}
+                className="text-[11px] font-medium text-[#6E6E73] hover:text-[#1D1D1F] transition-colors cursor-pointer"
+              >
+                Forgot password?
+              </button>
+            </div>
+            <div className="relative flex items-center">
               <input
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
-                className="flex-1 min-w-0 bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition-all"
+                className="w-full bg-[#FAFAFA] focus:bg-white border border-black/[0.1] rounded-xl pl-3.5 pr-16 py-2.5 text-sm text-[#1D1D1F] placeholder:text-[#86868B] focus:outline-none focus:border-[#1D1D1F] focus:ring-4 focus:ring-black/[0.04] transition-all"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="px-3.5 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium text-xs sm:text-[13px] rounded-lg border border-slate-200 transition-colors cursor-pointer shrink-0"
+                className="absolute right-2 px-2.5 py-1 bg-white hover:bg-[#F5F5F7] text-[#424245] font-medium text-[11px] rounded-lg border border-black/[0.08] transition-colors cursor-pointer"
               >
                 {showPassword ? 'Hide' : 'Show'}
               </button>
             </div>
           </div>
 
-          {/* Remember Me Checkbox */}
+          {/* Remember Me */}
           <label className="flex items-center gap-2.5 pt-0.5 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={rememberMe}
               onChange={(e) => setRememberMe(e.target.checked)}
-              className="w-4 h-4 accent-slate-900 border-slate-300 rounded cursor-pointer"
+              className="w-4 h-4 accent-[#1D1D1F] border-black/20 rounded cursor-pointer"
             />
-            <span className="text-xs sm:text-[13px] text-slate-600">
+            <span className="text-xs text-[#6E6E73]">
               Keep me signed in on this device
             </span>
           </label>
 
-          {/* Action Buttons Row */}
-          <div className="flex flex-wrap items-center gap-2.5 pt-1.5">
-            <button
-              type="submit"
-              disabled={loading}
-              className="bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white font-medium text-xs sm:text-sm px-5 py-2.5 rounded-lg shadow-xs transition-all cursor-pointer"
-            >
-              {loading ? 'Signing in...' : 'Sign in'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setError('');
-                setInfoMsg('Password reset ke liye apne NIELIT GeoAttend Administrator se sampark karein.');
-              }}
-              className="bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs sm:text-sm px-4 py-2.5 rounded-lg border border-slate-200 transition-colors cursor-pointer"
-            >
-              Forgot password
-            </button>
-          </div>
+          {/* Primary Submit Button */}
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-[#1D1D1F] hover:bg-[#333336] active:scale-[0.99] disabled:opacity-60 text-white font-medium text-sm py-3 rounded-full shadow-[0_8px_20px_-8px_rgba(29,29,31,0.45)] transition-all duration-200 cursor-pointer"
+          >
+            {loading ? 'Signing in...' : `Sign in as ${mode === 'admin' ? 'Admin' : 'Employee'} →`}
+          </button>
         </form>
 
-        {/* Footer Demo & Mode Switcher */}
-        <div className="pt-4 border-t border-slate-100 space-y-2 text-xs text-slate-500">
-          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-            <span>Demo account:</span>
-            <span className="font-mono font-medium text-slate-700">
+        {/* Footer Demo Info */}
+        <div className="pt-4 border-t border-black/[0.06] space-y-1.5 text-xs text-[#6E6E73]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span>Demo ID:</span>
+            <span className="font-mono text-[11px] font-medium text-[#1D1D1F] bg-[#F5F5F7] px-2.5 py-0.5 rounded-md border border-black/[0.05]">
               {mode === 'admin' ? 'admin@geoattend.demo' : 'employee@geoattend.demo'}
             </span>
-            <span>·</span>
-            {mode === 'employee' ? (
-              <button
-                type="button"
-                onClick={() => switchMode('admin')}
-                className="text-emerald-700 hover:text-emerald-800 underline underline-offset-2 font-medium cursor-pointer"
-              >
-                Administrator access
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => switchMode('employee')}
-                className="text-emerald-700 hover:text-emerald-800 underline underline-offset-2 font-medium cursor-pointer"
-              >
-                Employee access
-              </button>
-            )}
           </div>
-
-          <p className="text-[11px] leading-relaxed text-slate-400">
-            Authenticated via PostgreSQL &amp; JWT backend. Active session stays saved on your device.
+          <p className="text-[11px] leading-relaxed text-[#86868B]">
+            Encrypted JWT session · Use your phone’s back gesture anytime to return.
           </p>
         </div>
       </div>
