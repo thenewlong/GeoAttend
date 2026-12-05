@@ -4,6 +4,41 @@ import brandLogo from '../assets/logo.jpeg';
 import Attendance from './Attendance';
 import EmployeeProfile from './EmployeeProfile';
 
+function SunIcon({ className = 'w-3.5 h-3.5' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+    </svg>
+  );
+}
+
+function MoonIcon({ className = 'w-3.5 h-3.5' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+    </svg>
+  );
+}
+
 function HomeIcon({ className = 'w-4 h-4' }) {
   return (
     <svg
@@ -150,10 +185,33 @@ function ShieldIcon({ className = 'w-3.5 h-3.5' }) {
 }
 
 export default function EmployeeMobileApp({ user, onLogout }) {
+  const [darkMode, setDarkMode] = useState(() => {
+    try {
+      const saved = localStorage.getItem('ga_theme_mode');
+      return saved === 'dark';
+    } catch {
+      return false;
+    }
+  });
+
   const [activeTab, setActiveTab] = useState('home'); // 'home' | 'history' | 'profile' | 'mark'
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (darkMode) {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem('ga_theme_mode', darkMode ? 'dark' : 'light');
+    } catch {
+      // ignore storage errors
+    }
+  }, [darkMode]);
 
   const loadDashboard = useCallback(async () => {
     try {
@@ -202,9 +260,13 @@ export default function EmployeeMobileApp({ user, onLogout }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-[#1D1D1F] antialiased selection:bg-[#1D1D1F] selection:text-white pb-28 overflow-x-hidden">
+    <div
+      className={`min-h-screen bg-[#FAFAFA] dark:bg-[#0B0B0C] text-[#1D1D1F] dark:text-[#F5F5F7] antialiased selection:bg-[#1D1D1F] selection:text-white dark:selection:bg-emerald-500 dark:selection:text-slate-950 pb-28 overflow-x-hidden transition-colors duration-300 ${
+        darkMode ? 'dark' : ''
+      }`}
+    >
       {/* Apple Frosted Top Header */}
-      <header className="sticky top-0 z-20 bg-[#FAFAFA]/85 backdrop-blur-xl border-b border-black/[0.06] px-4 sm:px-5 py-3">
+      <header className="sticky top-0 z-20 bg-[#FAFAFA]/85 dark:bg-[#0B0B0C]/85 backdrop-blur-xl border-b border-black/[0.06] dark:border-white/[0.08] px-4 sm:px-5 py-3">
         <div className="max-w-md mx-auto flex items-center justify-between gap-3">
           <div
             onClick={() => setActiveTab('home')}
@@ -213,54 +275,90 @@ export default function EmployeeMobileApp({ user, onLogout }) {
             <img
               src={brandLogo}
               alt="GeoAttend Logo"
-              className="h-8 w-auto max-w-[105px] object-contain shrink-0 transition-transform duration-300 group-hover:scale-[1.03]"
+              className="h-8 w-auto max-w-[105px] object-contain rounded-md shrink-0 transition-transform duration-300 group-hover:scale-[1.03]"
             />
-            <div className="min-w-0 border-l border-black/[0.08] pl-2.5">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-[#6E6E73] truncate">
+            <div className="min-w-0 border-l border-black/[0.08] dark:border-white/[0.1] pl-2.5">
+              <div className="text-[10px] font-mono uppercase tracking-wider text-[#6E6E73] dark:text-[#A1A1AA] truncate">
                 NIELIT Agartala
               </div>
-              <div className="text-[11px] font-medium text-[#1D1D1F] truncate">
+              <div className="text-[11px] font-medium text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
                 {firstName}
               </div>
             </div>
           </div>
 
-          <div className="relative shrink-0">
-            <button
-              type="button"
-              onClick={() => setMenuOpen(!menuOpen)}
-              aria-label="Menu"
-              className="w-9 h-9 rounded-full bg-white hover:bg-[#F5F5F7] border border-black/[0.08] shadow-2xs flex flex-col items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Compact Light / Dark Icon Toggle */}
+            <div
+              role="group"
+              aria-label="Theme mode"
+              className="inline-flex items-center p-0.5 rounded-full bg-white dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.1] shadow-2xs"
             >
-              <span className="w-3.5 h-[1.5px] bg-[#1D1D1F] block rounded-full" />
-              <span className="w-3.5 h-[1.5px] bg-[#1D1D1F] block rounded-full" />
-              <span className="w-3.5 h-[1.5px] bg-[#1D1D1F] block rounded-full" />
-            </button>
+              <button
+                type="button"
+                onClick={() => setDarkMode(false)}
+                aria-label="Light mode"
+                title="Light Mode"
+                className={`w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                  !darkMode
+                    ? 'bg-[#1D1D1F] text-white shadow-2xs'
+                    : 'text-[#A1A1AA] hover:text-white'
+                }`}
+              >
+                <SunIcon className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setDarkMode(true)}
+                aria-label="Dark mode"
+                title="Dark Mode"
+                className={`w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                  darkMode
+                    ? 'bg-white text-[#0B0B0C] shadow-2xs'
+                    : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                }`}
+              >
+                <MoonIcon className="w-3.5 h-3.5" />
+              </button>
+            </div>
 
-            {menuOpen && (
-              <div className="absolute right-0 mt-2 w-44 bg-white/95 backdrop-blur-xl border border-black/[0.08] rounded-2xl shadow-[0_14px_30px_-10px_rgba(0,0,0,0.16)] p-1.5 z-30 transition-all duration-200">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setActiveTab('profile');
-                  }}
-                  className="w-full text-left px-3 py-2 text-xs font-medium text-[#1D1D1F] rounded-xl hover:bg-[#F5F5F7] cursor-pointer transition-colors"
-                >
-                  My Profile
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    onLogout();
-                  }}
-                  className="w-full text-left px-3 py-2 text-xs font-medium text-rose-600 rounded-xl hover:bg-rose-50/80 cursor-pointer transition-colors"
-                >
-                  Logout
-                </button>
-              </div>
-            )}
+            <div className="relative shrink-0">
+              <button
+                type="button"
+                onClick={() => setMenuOpen(!menuOpen)}
+                aria-label="Menu"
+                className="w-9 h-9 rounded-full bg-white dark:bg-[#141416] hover:bg-[#F5F5F7] dark:hover:bg-[#1C1C20] border border-black/[0.08] dark:border-white/[0.1] shadow-2xs flex flex-col items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
+              >
+                <span className="w-3.5 h-[1.5px] bg-[#1D1D1F] dark:bg-[#F5F5F7] block rounded-full" />
+                <span className="w-3.5 h-[1.5px] bg-[#1D1D1F] dark:bg-[#F5F5F7] block rounded-full" />
+                <span className="w-3.5 h-[1.5px] bg-[#1D1D1F] dark:bg-[#F5F5F7] block rounded-full" />
+              </button>
+
+              {menuOpen && (
+                <div className="absolute right-0 mt-2 w-44 bg-white/95 dark:bg-[#141416]/95 backdrop-blur-xl border border-black/[0.08] dark:border-white/[0.1] rounded-2xl shadow-[0_14px_30px_-10px_rgba(0,0,0,0.16)] dark:shadow-[0_16px_32px_-10px_rgba(0,0,0,0.85)] p-1.5 z-30 transition-all duration-200">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setActiveTab('profile');
+                    }}
+                    className="w-full text-left px-3 py-2 text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] rounded-xl hover:bg-[#F5F5F7] dark:hover:bg-[#1C1C20] cursor-pointer transition-colors"
+                  >
+                    My Profile
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onLogout();
+                    }}
+                    className="w-full text-left px-3 py-2 text-xs font-medium text-rose-600 dark:text-rose-400 rounded-xl hover:bg-rose-50/80 dark:hover:bg-rose-950/50 cursor-pointer transition-colors"
+                  >
+                    Logout
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </header>
@@ -273,7 +371,7 @@ export default function EmployeeMobileApp({ user, onLogout }) {
             <button
               type="button"
               onClick={() => setActiveTab('home')}
-              className="bg-white hover:bg-[#F5F5F7] text-[#1D1D1F] border border-black/[0.08] rounded-full px-4 py-1.5 text-xs font-medium shadow-2xs cursor-pointer transition-all active:scale-95"
+              className="bg-white dark:bg-[#141416] hover:bg-[#F5F5F7] dark:hover:bg-[#1C1C20] text-[#1D1D1F] dark:text-[#F5F5F7] border border-black/[0.08] dark:border-white/[0.1] rounded-full px-4 py-1.5 text-xs font-medium shadow-2xs cursor-pointer transition-all active:scale-95"
             >
               ← Back to Dashboard
             </button>
@@ -291,14 +389,14 @@ export default function EmployeeMobileApp({ user, onLogout }) {
           <div className="space-y-6">
             {/* Greeting & Live Pill */}
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 bg-white border border-black/[0.06] rounded-full px-3 py-0.5 text-[10px] font-mono uppercase tracking-wider text-[#6E6E73]">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
+              <div className="inline-flex items-center gap-1.5 bg-white dark:bg-[#141416] border border-black/[0.06] dark:border-white/[0.08] rounded-full px-3 py-0.5 text-[10px] font-mono uppercase tracking-wider text-[#6E6E73] dark:text-[#A1A1AA]">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 animate-pulse" />
                 <span>Employee Workspace</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] leading-tight text-[#1D1D1F]">
-                {greeting}, <span className="text-emerald-700">{firstName}</span>
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] leading-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+                {greeting}, <span className="text-emerald-700 dark:text-emerald-400">{firstName}</span>
               </h1>
-              <p className="text-xs sm:text-sm text-[#6E6E73]">
+              <p className="text-xs sm:text-sm text-[#6E6E73] dark:text-[#A1A1AA]">
                 Campus check-in status, policy rules, and live activity.
               </p>
             </div>
@@ -307,8 +405,8 @@ export default function EmployeeMobileApp({ user, onLogout }) {
             <div
               className={`relative overflow-hidden rounded-2xl p-5 border transition-all duration-300 ${
                 todayRecord
-                  ? 'bg-white border-emerald-600/20 shadow-[0_10px_26px_-14px_rgba(16,185,129,0.25)]'
-                  : 'bg-white border-black/[0.07] shadow-[0_4px_16px_-6px_rgba(0,0,0,0.06)]'
+                  ? 'bg-white dark:bg-[#141416] border-emerald-600/20 dark:border-emerald-500/30 shadow-[0_10px_26px_-14px_rgba(16,185,129,0.25)]'
+                  : 'bg-white dark:bg-[#141416] border-black/[0.07] dark:border-white/[0.08] shadow-[0_4px_16px_-6px_rgba(0,0,0,0.06)] dark:shadow-[0_8px_24px_-12px_rgba(0,0,0,0.7)]'
               }`}
             >
               <div className="relative z-10 flex items-center gap-4">
@@ -323,7 +421,7 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                     className={`relative w-12 h-12 rounded-full border flex items-center justify-center text-base font-bold ${
                       todayRecord
                         ? 'bg-emerald-600 text-white border-emerald-700'
-                        : 'bg-[#F5F5F7] text-[#1D1D1F] border-black/[0.1]'
+                        : 'bg-[#F5F5F7] dark:bg-[#1C1C20] text-[#1D1D1F] dark:text-[#F5F5F7] border-black/[0.1] dark:border-white/[0.1]'
                     }`}
                   >
                     {todayRecord ? '✓' : '•'}
@@ -334,18 +432,18 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className={`text-[10px] font-mono uppercase tracking-wider font-semibold ${
-                        todayRecord ? 'text-emerald-700' : 'text-[#6E6E73]'
+                        todayRecord ? 'text-emerald-700 dark:text-emerald-400' : 'text-[#6E6E73] dark:text-[#A1A1AA]'
                       }`}
                     >
                       {todayRecord ? 'Verified Today' : 'Pending Check-In'}
                     </span>
-                    <span className="text-[11px] font-mono text-[#86868B]">{currentTime}</span>
+                    <span className="text-[11px] font-mono text-[#86868B] dark:text-[#71717A]">{currentTime}</span>
                   </div>
-                  <h2 className="text-base sm:text-lg font-semibold tracking-tight text-[#1D1D1F] mt-0.5">
+                  <h2 className="text-base sm:text-lg font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] mt-0.5">
                     {todayRecord ? "You're checked in" : "You're not checked in yet"}
                   </h2>
-                  <p className="text-xs text-[#6E6E73] mt-1 flex items-center gap-1.5 truncate">
-                    <PinIcon className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                  <p className="text-xs text-[#6E6E73] dark:text-[#A1A1AA] mt-1 flex items-center gap-1.5 truncate">
+                    <PinIcon className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
                     <span className="truncate">
                       {todayRecord
                         ? `Logged at ${formatTime12(todayRecord.check_in_time)} · ${todayRecord.distance_meters}m`
@@ -362,7 +460,7 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                 <button
                   type="button"
                   onClick={() => setActiveTab('mark')}
-                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white border-[1.5px] border-[#1D1D1F] shadow-[4px_4px_0px_#1D1D1F] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0px_#1D1D1F] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none font-semibold text-sm py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2.5 cursor-pointer transition-all duration-150"
+                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white border-[1.5px] border-[#1D1D1F] dark:border-emerald-300 shadow-[4px_4px_0px_#1D1D1F] dark:shadow-[4px_4px_0px_rgba(16,185,129,0.35)] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0px_#1D1D1F] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none font-semibold text-sm py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2.5 cursor-pointer transition-all duration-150"
                 >
                   <CameraIcon className="w-4 h-4 text-white" />
                   <span>Mark Attendance Now</span>
@@ -372,9 +470,9 @@ export default function EmployeeMobileApp({ user, onLogout }) {
               <button
                 type="button"
                 onClick={() => setActiveTab('history')}
-                className="w-full bg-white hover:bg-[#F5F5F7] text-[#1D1D1F] font-medium text-xs sm:text-sm py-3 px-4 rounded-full border border-black/[0.08] shadow-2xs flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-[0.99]"
+                className="w-full bg-white dark:bg-[#141416] hover:bg-[#F5F5F7] dark:hover:bg-[#1C1C20] text-[#1D1D1F] dark:text-[#F5F5F7] font-medium text-xs sm:text-sm py-3 px-4 rounded-full border border-black/[0.08] dark:border-white/[0.1] shadow-2xs flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-[0.99]"
               >
-                <HistoryIcon className="w-4 h-4 text-[#6E6E73]" />
+                <HistoryIcon className="w-4 h-4 text-[#6E6E73] dark:text-[#A1A1AA]" />
                 <span>View Attendance History</span>
               </button>
             </div>
@@ -382,35 +480,35 @@ export default function EmployeeMobileApp({ user, onLogout }) {
             {/* 2-Column Mobile Grid: Today's Rules */}
             <div className="space-y-3 pt-1">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold tracking-tight text-[#1D1D1F]">
+                <h3 className="text-sm font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
                   Today&apos;s policy
                 </h3>
-                <span className="bg-white border border-black/[0.07] rounded-full px-3 py-1 text-[11px] font-mono text-[#6E6E73] flex items-center gap-1.5">
-                  <CalendarIcon className="w-3 h-3 text-emerald-700" />
+                <span className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-full px-3 py-1 text-[11px] font-mono text-[#6E6E73] dark:text-[#A1A1AA] flex items-center gap-1.5">
+                  <CalendarIcon className="w-3 h-3 text-emerald-700 dark:text-emerald-400" />
                   <span>{formattedDate}</span>
                 </span>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="bg-white border border-black/[0.07] rounded-2xl p-4 shadow-[0_2px_8px_-4px_rgba(0,0,0,0.04)] hover:-translate-y-0.5 transition-all">
-                  <div className="text-[11px] text-[#6E6E73] flex items-center gap-1.5">
-                    <ClockIcon className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                <div className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4 shadow-[0_2px_8px_-4px_rgba(0,0,0,0.04)] hover:-translate-y-0.5 transition-all">
+                  <div className="text-[11px] text-[#6E6E73] dark:text-[#A1A1AA] flex items-center gap-1.5">
+                    <ClockIcon className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
                     <span>Check-In Window</span>
                   </div>
-                  <div className="font-mono font-semibold text-xs text-[#1D1D1F] mt-2 leading-snug">
+                  <div className="font-mono font-semibold text-xs text-[#1D1D1F] dark:text-[#F5F5F7] mt-2 leading-snug">
                     {formatTime12(policy.window_start)} – {formatTime12(policy.window_end)}
                   </div>
                 </div>
 
-                <div className="bg-white border border-black/[0.07] rounded-2xl p-4 shadow-[0_2px_8px_-4px_rgba(0,0,0,0.04)] hover:-translate-y-0.5 transition-all">
-                  <div className="text-[11px] text-[#6E6E73] flex items-center gap-1.5">
-                    <PinIcon className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                <div className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4 shadow-[0_2px_8px_-4px_rgba(0,0,0,0.04)] hover:-translate-y-0.5 transition-all">
+                  <div className="text-[11px] text-[#6E6E73] dark:text-[#A1A1AA] flex items-center gap-1.5">
+                    <PinIcon className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
                     <span>Campus Geofence</span>
                   </div>
-                  <div className="font-mono font-semibold text-xs text-[#1D1D1F] mt-2 flex items-center justify-between">
+                  <div className="font-mono font-semibold text-xs text-[#1D1D1F] dark:text-[#F5F5F7] mt-2 flex items-center justify-between">
                     <span>{policy.radius_meters} m</span>
-                    <span className="inline-flex items-center gap-1 text-[10px] font-sans font-medium text-emerald-700">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                    <span className="inline-flex items-center gap-1 text-[10px] font-sans font-medium text-emerald-700 dark:text-emerald-400">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
                       {todayRecord ? 'Present' : 'Ready'}
                     </span>
                   </div>
@@ -421,20 +519,20 @@ export default function EmployeeMobileApp({ user, onLogout }) {
             {/* Recent Activity Timeline */}
             <div className="space-y-3 pt-1">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold tracking-tight text-[#1D1D1F]">
+                <h3 className="text-sm font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
                   Recent activity
                 </h3>
                 <button
                   type="button"
                   onClick={() => setActiveTab('history')}
-                  className="text-xs font-medium text-emerald-700 hover:text-emerald-800 cursor-pointer"
+                  className="text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 cursor-pointer"
                 >
                   See all →
                 </button>
               </div>
 
               {loading ? (
-                <div className="bg-white border border-black/[0.07] rounded-2xl p-4 text-xs text-[#6E6E73]">
+                <div className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4 text-xs text-[#6E6E73] dark:text-[#A1A1AA]">
                   Loading activity...
                 </div>
               ) : (
@@ -442,20 +540,20 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                   {!todayRecord && (
                     <div
                       onClick={() => setActiveTab('mark')}
-                      className="bg-white hover:bg-[#F5F5F7]/70 border border-black/[0.07] rounded-2xl p-3.5 flex items-center justify-between cursor-pointer transition-all hover:-translate-y-0.5"
+                      className="bg-white dark:bg-[#141416] hover:bg-[#F5F5F7]/70 dark:hover:bg-[#1C1C20] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-3.5 flex items-center justify-between cursor-pointer transition-all hover:-translate-y-0.5"
                     >
                       <div className="flex items-center gap-3">
                         <span className="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0" />
                         <div>
-                          <div className="font-medium text-xs sm:text-sm text-[#1D1D1F]">
+                          <div className="font-medium text-xs sm:text-sm text-[#1D1D1F] dark:text-[#F5F5F7]">
                             Attendance not marked today
                           </div>
-                          <div className="text-[11px] text-[#6E6E73] mt-0.5">
+                          <div className="text-[11px] text-[#6E6E73] dark:text-[#A1A1AA] mt-0.5">
                             Tap to check in · {currentTime}
                           </div>
                         </div>
                       </div>
-                      <span className="text-[#86868B] text-sm">›</span>
+                      <span className="text-[#86868B] dark:text-[#71717A] text-sm">›</span>
                     </div>
                   )}
 
@@ -463,31 +561,31 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                     <div
                       key={rec.id}
                       onClick={() => setActiveTab('history')}
-                      className="bg-white hover:bg-[#F5F5F7]/70 border border-black/[0.07] rounded-2xl p-3.5 flex items-center justify-between cursor-pointer transition-all hover:-translate-y-0.5"
+                      className="bg-white dark:bg-[#141416] hover:bg-[#F5F5F7]/70 dark:hover:bg-[#1C1C20] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-3.5 flex items-center justify-between cursor-pointer transition-all hover:-translate-y-0.5"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 shrink-0" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shrink-0" />
                         <div>
-                          <div className="font-medium text-xs sm:text-sm text-[#1D1D1F]">
+                          <div className="font-medium text-xs sm:text-sm text-[#1D1D1F] dark:text-[#F5F5F7]">
                             {String(rec.attendance_date).slice(0, 10) ===
                             now.toISOString().slice(0, 10)
                               ? 'Checked in today'
                               : `Check-in (${String(rec.attendance_date).slice(0, 10)})`}
                           </div>
-                          <div className="text-[11px] text-[#6E6E73] mt-0.5">
+                          <div className="text-[11px] text-[#6E6E73] dark:text-[#A1A1AA] mt-0.5">
                             {formatTime12(rec.check_in_time)} · {rec.distance_meters}m
                           </div>
                         </div>
                       </div>
-                      <span className="text-[#86868B] text-sm">›</span>
+                      <span className="text-[#86868B] dark:text-[#71717A] text-sm">›</span>
                     </div>
                   ))}
                 </div>
               )}
 
               {/* Bottom Privacy Pill */}
-              <div className="bg-white border border-black/[0.06] rounded-2xl px-4 py-3 text-xs text-[#424245] flex items-center gap-2.5">
-                <ShieldIcon className="w-4 h-4 text-emerald-700 shrink-0" />
+              <div className="bg-white dark:bg-[#141416] border border-black/[0.06] dark:border-white/[0.08] rounded-2xl px-4 py-3 text-xs text-[#424245] dark:text-[#B4B4BC] flex items-center gap-2.5">
+                <ShieldIcon className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                 <span>GPS &amp; camera run strictly during active check-in.</span>
               </div>
             </div>
@@ -497,17 +595,17 @@ export default function EmployeeMobileApp({ user, onLogout }) {
         {/* HISTORY TAB */}
         {activeTab === 'history' && (
           <div className="space-y-4">
-            <div className="border-b border-black/[0.06] pb-3">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-700">
+            <div className="border-b border-black/[0.06] dark:border-white/[0.08] pb-3">
+              <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                 Ledger
               </div>
-              <h2 className="text-xl font-semibold tracking-tight text-[#1D1D1F] mt-0.5">
+              <h2 className="text-xl font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] mt-0.5">
                 Attendance History
               </h2>
             </div>
 
             {records.length === 0 ? (
-              <div className="bg-white border border-black/[0.07] rounded-2xl p-6 text-xs sm:text-sm text-[#6E6E73]">
+              <div className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-6 text-xs sm:text-sm text-[#6E6E73] dark:text-[#A1A1AA]">
                 Abhi koi attendance record nahi hai.
               </div>
             ) : (
@@ -515,16 +613,16 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                 {records.map((r) => (
                   <div
                     key={r.id}
-                    className="bg-white border border-black/[0.07] rounded-2xl p-4 shadow-2xs flex items-center justify-between gap-3 transition-all hover:border-black/[0.14]"
+                    className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4 shadow-2xs flex items-center justify-between gap-3 transition-all hover:border-black/[0.14] dark:hover:border-white/[0.16]"
                   >
                     <div className="min-w-0">
-                      <div className="font-mono font-semibold text-xs sm:text-sm text-[#1D1D1F]">
+                      <div className="font-mono font-semibold text-xs sm:text-sm text-[#1D1D1F] dark:text-[#F5F5F7]">
                         {String(r.attendance_date).slice(0, 10)}
                       </div>
-                      <div className="text-xs text-[#6E6E73] mt-0.5 truncate">
+                      <div className="text-xs text-[#6E6E73] dark:text-[#A1A1AA] mt-0.5 truncate">
                         {formatTime12(r.check_in_time)} · {r.distance_meters}m · Ref: {r.ref_code}
                       </div>
-                      <span className="inline-block mt-2 bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[11px] font-medium px-2.5 py-0.5 rounded-full">
+                      <span className="inline-block mt-2 bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-700/40 text-[11px] font-medium px-2.5 py-0.5 rounded-full">
                         {r.status}
                       </span>
                     </div>
@@ -532,7 +630,7 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                       <img
                         src={r.selfie_url}
                         alt="Selfie"
-                        className="w-14 h-14 shrink-0 object-cover rounded-xl border border-black/[0.08]"
+                        className="w-14 h-14 shrink-0 object-cover rounded-xl border border-black/[0.08] dark:border-white/[0.1]"
                       />
                     )}
                   </div>
@@ -554,7 +652,7 @@ export default function EmployeeMobileApp({ user, onLogout }) {
       </main>
 
       {/* Apple Frosted Bottom Navigation (Home | History | Profile) */}
-      <nav className="fixed bottom-0 left-0 right-0 z-30 bg-white/85 backdrop-blur-xl border-t border-black/[0.07]">
+      <nav className="fixed bottom-0 left-0 right-0 z-30 bg-white/85 dark:bg-[#141416]/85 backdrop-blur-xl border-t border-black/[0.07] dark:border-white/[0.08]">
         <div className="max-w-md mx-auto grid grid-cols-3 px-2 py-1.5 gap-1">
           {[
             { id: 'home', label: 'Home', Icon: HomeIcon },
@@ -569,11 +667,15 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                 onClick={() => setActiveTab(id)}
                 className={`py-2 rounded-full flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-all duration-200 ${
                   active
-                    ? 'text-[#1D1D1F] font-semibold bg-[#F5F5F7]'
-                    : 'text-[#6E6E73] hover:text-[#1D1D1F] font-medium'
+                    ? 'text-[#1D1D1F] dark:text-[#F5F5F7] font-semibold bg-[#F5F5F7] dark:bg-[#1C1C20]'
+                    : 'text-[#6E6E73] dark:text-[#A1A1AA] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
                 }`}
               >
-                <Icon className={`w-4 h-4 ${active ? 'text-emerald-700' : 'text-[#6E6E73]'}`} />
+                <Icon
+                  className={`w-4 h-4 ${
+                    active ? 'text-emerald-700 dark:text-emerald-400' : 'text-[#6E6E73] dark:text-[#A1A1AA]'
+                  }`}
+                />
                 <span className="text-[11px]">{label}</span>
               </button>
             );
