@@ -146,6 +146,75 @@ function BlurredDemoAdBackground() {
 }
 
 export default function LandingPage({ onOpenLogin }) {
+  const [deferredPrompt, setDeferredPrompt] = useState(null);
+  const [isInstalled, setIsInstalled] = useState(false);
+  const [installNotice, setInstallNotice] = useState('');
+
+  useEffect(() => {
+    const checkStandalone = () => {
+      const standalone =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+      setIsInstalled(standalone);
+    };
+
+    checkStandalone();
+
+    const handleBeforeInstallPrompt = (e) => {
+      e.preventDefault();
+      setDeferredPrompt(e);
+      setInstallNotice('');
+    };
+
+    const handleAppInstalled = () => {
+      setIsInstalled(true);
+      setDeferredPrompt(null);
+      setInstallNotice('GeoAttend app installed on your device.');
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('appinstalled', handleAppInstalled);
+    window.addEventListener('DOMContentLoaded', checkStandalone);
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+      window.removeEventListener('DOMContentLoaded', checkStandalone);
+    };
+  }, []);
+
+  const handleInstallClick = async () => {
+    setInstallNotice('');
+
+    if (isInstalled) {
+      setInstallNotice('GeoAttend is already installed. You can open it from your home screen.');
+      return;
+    }
+
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        setInstallNotice('Installing GeoAttend app...');
+      } else {
+        setInstallNotice('Installation cancelled. You can install anytime from here.');
+      }
+      setDeferredPrompt(null);
+      return;
+    }
+
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    if (isIOS) {
+      setInstallNotice(
+        'iPhone/iPad: Safari mein Share (↑) button tap karein aur "Add to Home Screen" chunein.'
+      );
+    } else {
+      setInstallNotice(
+        'Android/Chrome: Top-right menu (⋮) mein "Install app" ya "Add to Home screen" tap karein.'
+      );
+    }
+  };
+
   const workflowSteps = [
     {
       num: '01',
@@ -271,12 +340,12 @@ export default function LandingPage({ onOpenLogin }) {
     <div className="min-h-screen bg-[#FAFAFA] text-[#1D1D1F] antialiased selection:bg-[#1D1D1F] selection:text-white">
       {/* Top Navbar (Apple Frosted Glass) */}
       <header className="sticky top-0 z-30 bg-[#FAFAFA]/80 backdrop-blur-xl border-b border-black/[0.06]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center shrink-0">
             <img
               src={brandLogo}
               alt="Logo"
-              className="h-8 sm:h-9 w-auto max-w-[140px] sm:max-w-[180px] object-contain"
+              className="h-8 sm:h-9 w-auto max-w-[130px] sm:max-w-[180px] object-contain"
             />
           </div>
 
@@ -304,7 +373,14 @@ export default function LandingPage({ onOpenLogin }) {
             </button>
           </nav>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleInstallClick}
+              className="bg-white/95 hover:bg-white text-[#1D1D1F] border border-black/[0.1] font-medium text-xs sm:text-[13px] px-3.5 py-2 rounded-full shadow-2xs transition-all cursor-pointer"
+            >
+              {isInstalled ? 'App Installed' : 'Install App'}
+            </button>
             <button
               type="button"
               onClick={onOpenLogin}
@@ -354,12 +430,25 @@ export default function LandingPage({ onOpenLogin }) {
                 </button>
                 <button
                   type="button"
+                  onClick={handleInstallClick}
+                  className="bg-emerald-700 hover:bg-emerald-800 text-white font-medium text-sm px-6 py-2.5 rounded-full shadow-xs transition-all cursor-pointer"
+                >
+                  {isInstalled ? 'App Installed ✓' : 'Install App'}
+                </button>
+                <button
+                  type="button"
                   onClick={() => scrollToSection('how-it-works')}
                   className="bg-white/90 hover:bg-white text-[#1D1D1F] font-medium text-sm px-6 py-2.5 rounded-full border border-black/[0.08] transition-all cursor-pointer"
                 >
                   See How It Works
                 </button>
               </div>
+
+              {installNotice && (
+                <div className="bg-white/95 backdrop-blur-md border border-black/[0.08] text-[#1D1D1F] text-xs rounded-2xl px-4 py-3 max-w-lg shadow-2xs">
+                  {installNotice}
+                </div>
+              )}
 
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-3 border-t border-black/[0.06] text-xs font-medium text-[#6E6E73]">
                 <span className="inline-flex items-center gap-2">
@@ -399,7 +488,6 @@ export default function LandingPage({ onOpenLogin }) {
               </span>
             </div>
 
-            {/* 2 cards per row on mobile (grid-cols-2), 3 on desktop */}
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
               {workflowSteps.map((step, idx) => (
                 <AppleCard
@@ -447,7 +535,6 @@ export default function LandingPage({ onOpenLogin }) {
             </p>
           </div>
 
-          {/* 2 cards per row on mobile (grid-cols-2), 4 on desktop */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {workflowFeatures.map((item, idx) => (
               <AppleCard
