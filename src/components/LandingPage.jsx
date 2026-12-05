@@ -1,7 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import brandLogo from '../assets/logo.jpeg';
-// Jab aap apni video file file explorer se src/assets/video/ mein rakhein,
-// toh neeche ki line ko uncomment karke apna exact filename set karein:
 import localDemoVideo from '../assets/video/geo.mp4';
 
 const LOCAL_DEMO_VIDEO = localDemoVideo;
@@ -36,14 +34,14 @@ function useScrollReveal() {
   return [ref, visible];
 }
 
-function SwissCard({ children, className = '', delayMs = 0 }) {
+function AppleCard({ children, className = '', delayMs = 0 }) {
   const [ref, visible] = useScrollReveal();
 
   return (
     <div
       ref={ref}
       style={{ transitionDelay: `${delayMs}ms` }}
-      className={`bg-white border border-slate-200/90 rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-500 ease-out hover:border-slate-300 hover:shadow-[0_8px_24px_-12px_rgba(15,23,42,0.12)] ${
+      className={`bg-white/95 backdrop-blur-sm border border-black/[0.06] rounded-2xl shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05),0_1px_2px_rgba(0,0,0,0.03)] transition-all duration-500 ease-out hover:-translate-y-0.5 hover:border-black/[0.12] hover:shadow-[0_14px_30px_-12px_rgba(0,0,0,0.1)] ${
         visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
       } ${className}`}
     >
@@ -60,19 +58,19 @@ function BlurredDemoAdBackground() {
       badge: 'GLOBAL WORKFORCE · DEMO AD',
       headline: 'GPS Geofence Check',
       sub: 'Campus & Office Radius Verified in Real Time',
-      accent: 'from-emerald-500/25 via-teal-400/15 to-sky-500/20',
+      accent: 'from-emerald-500/20 via-teal-400/10 to-sky-500/15',
     },
     {
       badge: '1:1 BIOMETRIC MATCH',
       headline: 'Live Face Identity',
       sub: 'Zero Proxy · Instant Liveness & Match',
-      accent: 'from-amber-400/25 via-emerald-500/20 to-slate-800/25',
+      accent: 'from-amber-400/20 via-emerald-500/15 to-slate-400/15',
     },
     {
       badge: 'INSTANT CLOUD LEDGER',
       headline: 'Verified Attendance Log',
       sub: 'Timestamp · Coordinates · Audit Trail',
-      accent: 'from-sky-500/20 via-emerald-500/25 to-indigo-500/15',
+      accent: 'from-sky-500/15 via-emerald-500/20 to-indigo-500/10',
     },
   ];
 
@@ -106,20 +104,18 @@ function BlurredDemoAdBackground() {
             className={`absolute inset-0 bg-gradient-to-br ${current.accent} transition-all duration-1000`}
           />
 
-          {/* Animated international campus/grid motion cues */}
-          <div className="absolute -top-16 -right-12 w-72 h-72 sm:w-96 sm:h-96 rounded-full border border-emerald-600/25 bg-emerald-500/10 animate-pulse" />
-          <div className="absolute top-1/3 right-[12%] w-48 h-48 sm:w-64 sm:h-64 rounded-full border border-dashed border-slate-700/25" />
+          <div className="absolute -top-16 -right-12 w-72 h-72 sm:w-96 sm:h-96 rounded-full border border-emerald-600/20 bg-emerald-500/10 animate-pulse" />
+          <div className="absolute top-1/3 right-[12%] w-48 h-48 sm:w-64 sm:h-64 rounded-full border border-dashed border-slate-400/30" />
 
-          {/* Demo Ad storyboard strip in background */}
           <div className="hidden sm:flex flex-col justify-between h-full max-w-5xl mx-auto px-8 py-12">
-            <div className="self-end bg-white/75 border border-slate-300/70 rounded-2xl px-5 py-3.5 shadow-sm max-w-xs">
+            <div className="self-end bg-white/80 border border-black/[0.06] rounded-2xl px-5 py-3.5 shadow-sm max-w-xs">
               <div className="text-[10px] font-mono tracking-widest text-emerald-700 font-semibold">
                 {current.badge}
               </div>
-              <div className="text-lg font-semibold text-slate-900 mt-0.5">
+              <div className="text-lg font-semibold text-[#1D1D1F] mt-0.5">
                 {current.headline}
               </div>
-              <div className="text-xs text-slate-600 mt-0.5">{current.sub}</div>
+              <div className="text-xs text-[#6E6E73] mt-0.5">{current.sub}</div>
             </div>
 
             <div className="grid grid-cols-3 gap-4 opacity-80">
@@ -128,12 +124,12 @@ function BlurredDemoAdBackground() {
                   key={sc.headline}
                   className={`rounded-xl border px-4 py-3 transition-all duration-700 ${
                     idx === activeScene
-                      ? 'bg-emerald-950/15 border-emerald-700/40'
-                      : 'bg-white/50 border-slate-300/60'
+                      ? 'bg-emerald-500/10 border-emerald-600/30'
+                      : 'bg-white/60 border-black/[0.06]'
                   }`}
                 >
-                  <div className="text-[10px] font-mono text-slate-500">0{idx + 1}</div>
-                  <div className="text-xs font-semibold text-slate-800 mt-0.5">
+                  <div className="text-[10px] font-mono text-[#86868B]">0{idx + 1}</div>
+                  <div className="text-xs font-semibold text-[#1D1D1F] mt-0.5">
                     {sc.headline}
                   </div>
                 </div>
@@ -143,7 +139,7 @@ function BlurredDemoAdBackground() {
         </div>
       )}
 
-      {/* Readability overlay so foreground text stays super sharp */}
+      {/* Apple-style soft frosted fade into page surface */}
       <div className="absolute inset-0 bg-gradient-to-b from-[#FAFAFA]/75 via-[#FAFAFA]/65 to-[#FAFAFA]" />
     </div>
   );
@@ -178,8 +174,8 @@ export default function LandingPage({ onOpenLogin }) {
     {
       num: '05',
       stepLabel: 'Step 05',
-      title: 'Live Selfie & Face ID',
-      desc: 'Open the front camera, capture a fresh live selfie, and verify identity securely.',
+      title: 'Live Selfie & Check',
+      desc: 'Open the front camera, capture a fresh live selfie, and verify campus presence.',
     },
     {
       num: '06',
@@ -198,9 +194,9 @@ export default function LandingPage({ onOpenLogin }) {
     },
     {
       num: '02',
-      title: 'Live Selfie & Face Match',
-      desc: 'Capture a fresh front-camera photo verified against enrolled face ID.',
-      tag: 'Biometric',
+      title: 'Live Selfie Verification',
+      desc: 'Capture a fresh front-camera photo attached to each check-in entry.',
+      tag: 'Camera',
     },
     {
       num: '03',
@@ -272,9 +268,9 @@ export default function LandingPage({ onOpenLogin }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-slate-900 antialiased selection:bg-slate-900 selection:text-white">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-30 bg-[#FAFAFA]/85 backdrop-blur-md border-b border-slate-200/80">
+    <div className="min-h-screen bg-[#FAFAFA] text-[#1D1D1F] antialiased selection:bg-[#1D1D1F] selection:text-white">
+      {/* Top Navbar (Apple Frosted Glass) */}
+      <header className="sticky top-0 z-30 bg-[#FAFAFA]/80 backdrop-blur-xl border-b border-black/[0.06]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center shrink-0">
             <img
@@ -284,25 +280,25 @@ export default function LandingPage({ onOpenLogin }) {
             />
           </div>
 
-          <nav className="hidden md:flex items-center gap-8 text-[13px] font-medium text-slate-600">
+          <nav className="hidden md:flex items-center gap-8 text-[13px] font-medium text-[#6E6E73]">
             <button
               type="button"
               onClick={() => scrollToSection('how-it-works')}
-              className="hover:text-slate-950 transition-colors cursor-pointer"
+              className="hover:text-[#1D1D1F] transition-colors cursor-pointer"
             >
               How it works
             </button>
             <button
               type="button"
               onClick={() => scrollToSection('features')}
-              className="hover:text-slate-950 transition-colors cursor-pointer"
+              className="hover:text-[#1D1D1F] transition-colors cursor-pointer"
             >
               Features
             </button>
             <button
               type="button"
               onClick={() => scrollToSection('security')}
-              className="hover:text-slate-950 transition-colors cursor-pointer"
+              className="hover:text-[#1D1D1F] transition-colors cursor-pointer"
             >
               Security
             </button>
@@ -312,7 +308,7 @@ export default function LandingPage({ onOpenLogin }) {
             <button
               type="button"
               onClick={onOpenLogin}
-              className="bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs sm:text-[13px] px-4 py-2 rounded-lg shadow-xs transition-all cursor-pointer"
+              className="bg-[#1D1D1F] hover:bg-[#333336] text-white font-medium text-xs sm:text-[13px] px-4 py-2 rounded-full shadow-xs transition-all cursor-pointer"
             >
               Get Started
             </button>
@@ -321,30 +317,30 @@ export default function LandingPage({ onOpenLogin }) {
       </header>
 
       <main>
-        {/* Hero Section with Blurred Demo-Ad Background (No Right Pipeline Card) */}
-        <section className="relative overflow-hidden border-b border-slate-200/70">
+        {/* Hero Section with Blurred Demo-Ad Background */}
+        <section className="relative overflow-hidden border-b border-black/[0.06]">
           <BlurredDemoAdBackground />
 
           <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 sm:pt-24 pb-16 sm:pb-24">
             <div className="max-w-3xl space-y-6">
-              <div className="inline-flex items-center gap-2 bg-white/90 backdrop-blur-xs border border-slate-200 rounded-full px-3 py-1 text-[11px] font-medium tracking-wide text-slate-600 shadow-2xs">
+              <div className="inline-flex items-center gap-2 bg-white/90 backdrop-blur-md border border-black/[0.08] rounded-full px-3.5 py-1 text-[11px] font-medium tracking-wide text-[#6E6E73] shadow-2xs">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
                 <span>NIELIT AGARTALA · WORKFORCE ATTENDANCE</span>
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-[3.75rem] font-semibold tracking-[-0.03em] leading-[1.06] text-slate-950">
+              <h1 className="text-4xl sm:text-5xl lg:text-[3.75rem] font-semibold tracking-[-0.03em] leading-[1.06] text-[#1D1D1F]">
                 Attendance you can{' '}
                 <span className="text-emerald-700">verify.</span>
                 <br />
-                <span className="text-slate-600">Policies you can trust.</span>
+                <span className="text-[#6E6E73]">Policies you can trust.</span>
               </h1>
 
-              <p className="text-sm sm:text-base lg:text-[17px] text-slate-700 max-w-2xl leading-relaxed font-normal">
+              <p className="text-sm sm:text-base lg:text-[17px] text-[#424245] max-w-2xl leading-relaxed font-normal">
                 A streamlined attendance platform for{' '}
-                <span className="font-medium text-slate-950">
+                <span className="font-medium text-[#1D1D1F]">
                   NIELIT Agartala employees
                 </span>{' '}
-                and administrators. Combine GPS geofencing, 1:1 live face verification, and
+                and administrators. Combine GPS geofencing, live selfie capture, and
                 transparent campus rules in one reliable system.
               </p>
 
@@ -352,23 +348,23 @@ export default function LandingPage({ onOpenLogin }) {
                 <button
                   type="button"
                   onClick={onOpenLogin}
-                  className="bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm px-5 py-2.5 rounded-lg shadow-xs transition-all cursor-pointer"
+                  className="bg-[#1D1D1F] hover:bg-[#333336] text-white font-medium text-sm px-6 py-2.5 rounded-full shadow-xs transition-all cursor-pointer"
                 >
                   Employee / Admin Login →
                 </button>
                 <button
                   type="button"
                   onClick={() => scrollToSection('how-it-works')}
-                  className="bg-white/90 hover:bg-white text-slate-700 font-medium text-sm px-5 py-2.5 rounded-lg border border-slate-200 transition-all cursor-pointer"
+                  className="bg-white/90 hover:bg-white text-[#1D1D1F] font-medium text-sm px-6 py-2.5 rounded-full border border-black/[0.08] transition-all cursor-pointer"
                 >
                   See How It Works
                 </button>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-3 border-t border-slate-300/70 text-xs font-medium text-slate-600">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-3 border-t border-black/[0.06] text-xs font-medium text-[#6E6E73]">
                 <span className="inline-flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                  1:1 Face verification
+                  GPS Geofence verification
                 </span>
                 <span className="inline-flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
@@ -383,97 +379,99 @@ export default function LandingPage({ onOpenLogin }) {
           </div>
         </section>
 
-        {/* Step-by-Step Section (Linear Dark Contrast) */}
+        {/* Step-by-Step Section (Apple Clean Light Surface · 2 Cards Per Row on Mobile) */}
         <section
           id="how-it-works"
-          className="bg-slate-950 text-slate-100 border-b border-slate-800 py-16 sm:py-24 scroll-mt-16"
+          className="bg-[#F5F5F7] border-b border-black/[0.06] py-14 sm:py-24 scroll-mt-16"
         >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-800 pb-6">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-black/[0.06] pb-6">
               <div>
-                <p className="text-xs font-mono uppercase tracking-widest text-emerald-400 mb-2">
+                <p className="text-[11px] font-mono uppercase tracking-widest text-emerald-700 mb-2">
                   Employee Check-In Flow
                 </p>
-                <h2 className="text-2xl sm:text-4xl font-semibold tracking-[-0.02em] text-white">
+                <h2 className="text-2xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#1D1D1F]">
                   From campus arrival to verified attendance.
                 </h2>
               </div>
-              <span className="self-start sm:self-auto bg-slate-900 text-slate-300 border border-slate-800 rounded-full px-3 py-1 text-xs font-mono">
+              <span className="self-start sm:self-auto bg-white text-[#6E6E73] border border-black/[0.08] rounded-full px-3.5 py-1 text-xs font-mono shadow-2xs">
                 06-Step Verification
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {/* 2 cards per row on mobile (grid-cols-2), 3 on desktop */}
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
               {workflowSteps.map((step, idx) => (
-                <div
+                <AppleCard
                   key={step.num}
-                  style={{ transitionDelay: `${idx * 50}ms` }}
-                  className="bg-slate-900/70 border border-slate-800/90 hover:border-slate-700 rounded-xl p-6 flex flex-col justify-between min-h-[175px] transition-colors"
+                  delayMs={(idx % 3) * 50}
+                  className="p-4 sm:p-6 flex flex-col justify-between min-h-[155px] sm:min-h-[180px]"
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-medium text-emerald-400">
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 font-mono text-[11px] font-semibold">
                         {step.num}
                       </span>
-                      <span className="text-[11px] font-mono uppercase tracking-wider text-slate-500">
+                      <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-[#86868B]">
                         {step.stepLabel}
                       </span>
                     </div>
-                    <h3 className="text-base font-semibold tracking-tight mt-4 text-white">
+                    <h3 className="text-sm sm:text-base font-semibold tracking-tight mt-3 sm:mt-4 text-[#1D1D1F]">
                       {step.title}
                     </h3>
                   </div>
-                  <p className="text-xs sm:text-[13px] leading-relaxed mt-2 text-slate-400">
+                  <p className="text-[11px] sm:text-[13px] leading-relaxed mt-1.5 sm:mt-2 text-[#6E6E73]">
                     {step.desc}
                   </p>
-                </div>
+                </AppleCard>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Features Grid Section */}
+        {/* Features Grid Section (2 Cards Per Row on Mobile) */}
         <section
           id="features"
-          className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 space-y-10 scroll-mt-16"
+          className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-24 space-y-8 sm:space-y-10 scroll-mt-16"
         >
           <div className="max-w-2xl space-y-2">
-            <p className="text-xs font-mono uppercase tracking-widest text-emerald-700">
+            <p className="text-[11px] font-mono uppercase tracking-widest text-emerald-700">
               Platform Capabilities
             </p>
-            <h2 className="text-2xl sm:text-4xl font-semibold tracking-[-0.02em] text-slate-950">
+            <h2 className="text-2xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#1D1D1F]">
               Everything the workflow needs.
             </h2>
-            <p className="text-sm sm:text-base text-slate-600">
+            <p className="text-sm sm:text-base text-[#6E6E73]">
               Engineered for institutional attendance operations, GPS policy enforcement, and
               transparent administrative oversight.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {/* 2 cards per row on mobile (grid-cols-2), 4 on desktop */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {workflowFeatures.map((item, idx) => (
-              <SwissCard
+              <AppleCard
                 key={item.num}
-                delayMs={(idx % 4) * 50}
-                className="p-5 flex flex-col justify-between"
+                delayMs={(idx % 4) * 45}
+                className="p-4 sm:p-5 flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-4">
-                    <span className="font-mono text-xs font-medium text-slate-400">
+                  <div className="flex items-center justify-between gap-1.5 mb-3 sm:mb-4">
+                    <span className="font-mono text-[11px] font-medium text-[#86868B]">
                       {item.num}
                     </span>
-                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-md border border-slate-200/80 bg-slate-50 text-slate-600">
+                    <span className="text-[10px] sm:text-[11px] font-medium px-2 py-0.5 rounded-full border border-black/[0.06] bg-[#F5F5F7] text-[#424245]">
                       {item.tag}
                     </span>
                   </div>
-                  <h3 className="text-[15px] font-semibold tracking-tight text-slate-900">
+                  <h3 className="text-xs sm:text-[15px] font-semibold tracking-tight text-[#1D1D1F]">
                     {item.title}
                   </h3>
-                  <p className="text-xs sm:text-[13px] text-slate-600 mt-1.5 leading-relaxed">
+                  <p className="text-[11px] sm:text-[13px] text-[#6E6E73] mt-1.5 leading-relaxed">
                     {item.desc}
                   </p>
                 </div>
-              </SwissCard>
+              </AppleCard>
             ))}
           </div>
         </section>
@@ -483,12 +481,12 @@ export default function LandingPage({ onOpenLogin }) {
           id="security"
           className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-24 scroll-mt-16"
         >
-          <SwissCard className="p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-5">
+          <AppleCard className="p-5 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-5">
             <div className="flex items-center gap-3.5 text-center sm:text-left">
-              <span className="hidden sm:inline-flex w-9 h-9 rounded-lg bg-slate-100 border border-slate-200 items-center justify-center text-sm shrink-0">
+              <span className="hidden sm:inline-flex w-10 h-10 rounded-full bg-[#F5F5F7] border border-black/[0.06] items-center justify-center text-sm shrink-0">
                 🔒
               </span>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#424245] leading-relaxed">
                 Location and camera permissions are accessed strictly during active attendance
                 check-in and encrypted end-to-end.
               </p>
@@ -496,11 +494,11 @@ export default function LandingPage({ onOpenLogin }) {
             <button
               type="button"
               onClick={onOpenLogin}
-              className="w-full sm:w-auto shrink-0 bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs sm:text-sm px-5 py-2.5 rounded-lg shadow-xs transition-all cursor-pointer"
+              className="w-full sm:w-auto shrink-0 bg-[#1D1D1F] hover:bg-[#333336] text-white font-medium text-xs sm:text-sm px-6 py-2.5 rounded-full shadow-xs transition-all cursor-pointer"
             >
               Proceed to Login →
             </button>
-          </SwissCard>
+          </AppleCard>
         </section>
       </main>
     </div>

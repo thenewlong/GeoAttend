@@ -1,18 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import * as faceapi from '@vladmandic/face-api';
 import { apiRequest } from '../api/client';
-
-let faceModelsLoaded = false;
-
-async function ensureFaceModelsLoaded() {
-  if (faceModelsLoaded) return;
-  await Promise.all([
-    faceapi.nets.ssdMobilenetv1.loadFromUri('/models'),
-    faceapi.nets.faceLandmark68Net.loadFromUri('/models'),
-    faceapi.nets.faceRecognitionNet.loadFromUri('/models'),
-  ]);
-  faceModelsLoaded = true;
-}
 
 export default function Attendance({ onSuccess }) {
   // NIELIT Agartala coordinates
@@ -20,7 +7,7 @@ export default function Attendance({ onSuccess }) {
   const CAMPUS_LNG = 91.3353;
   const ALLOWED_RADIUS = 7600; // meters
 
-  const [stepPhase, setStepPhase] = useState('idle'); // 'idle' | 'locating' | 'camera' | 'scanning' | 'submitting' | 'done'
+  const [stepPhase, setStepPhase] = useState('idle'); // 'idle' | 'locating' | 'camera' | 'submitting' | 'done'
   const [statusText, setStatusText] = useState('');
   const [coords, setCoords] = useState(null);
   const [distance, setDistance] = useState(null);
@@ -70,9 +57,9 @@ export default function Attendance({ onSuccess }) {
   }, [clearAutoCaptureTimer]);
 
   const submitAttendanceAuto = useCallback(
-    async (gpsData, selfieBase64, descriptorArray) => {
+    async (gpsData, selfieBase64) => {
       setStepPhase('submitting');
-      setStatusText('Verifying face & saving attendance...');
+      setStatusText('Saving attendance...');
 
       const data = await apiRequest('/attendance', {
         method: 'POST',
@@ -81,7 +68,6 @@ export default function Attendance({ onSuccess }) {
           lng: gpsData.lng,
           accuracy: gpsData.accuracy,
           selfieBase64,
-          faceDescriptor: descriptorArray,
         },
       });
 
@@ -138,33 +124,7 @@ export default function Attendance({ onSuccess }) {
     setCameraActive(false);
 
     try {
-      setStepPhase('scanning');
-      setStatusText('Scanning face...');
-
-      await ensureFaceModelsLoaded();
-      const detections = await faceapi
-        .detectAllFaces(canvas)
-        .withFaceLandmarks()
-        .withFaceDescriptor();
-
-      if (detections.length === 0) {
-        captureLockedRef.current = false;
-        setStepPhase('idle');
-        setStatusText('');
-        setErrorMsg('Face detect nahi hua. Dobara 1-click try karein aur camera ke saamne dekhein.');
-        return;
-      }
-
-      if (detections.length > 1) {
-        captureLockedRef.current = false;
-        setStepPhase('idle');
-        setStatusText('');
-        setErrorMsg('Frame mein sirf 1 face hona chahiye. Dobara 1-click try karein.');
-        return;
-      }
-
-      const descriptorArray = Array.from(detections[0].descriptor);
-      await submitAttendanceAuto(gpsData, dataUrl, descriptorArray);
+      await submitAttendanceAuto(gpsData, dataUrl);
     } catch (err) {
       captureLockedRef.current = false;
       setStepPhase('idle');
@@ -185,12 +145,11 @@ export default function Attendance({ onSuccess }) {
 
       streamRef.current = stream;
       setCameraActive(true);
-      setStatusText('Align face · Auto-capturing...');
+      setStatusText('Auto-capturing selfie...');
 
-      // Auto-capture shortly after camera stream stabilizes (~1.4s)
       autoCaptureTimerRef.current = setTimeout(() => {
         captureAndSubmit();
-      }, 1400);
+      }, 1200);
     } catch (err) {
       stopCameraTracks();
       setStepPhase('idle');
@@ -282,7 +241,6 @@ export default function Attendance({ onSuccess }) {
   const busy =
     stepPhase === 'locating' ||
     stepPhase === 'camera' ||
-    stepPhase === 'scanning' ||
     stepPhase === 'submitting';
 
   if (submittedRecord) {
@@ -336,7 +294,7 @@ export default function Attendance({ onSuccess }) {
           Quick Attendance
         </h2>
         <p className="text-xs text-slate-500 leading-relaxed">
-          One click checks campus GPS, captures live face, and marks attendance automatically.
+          One click checks campus GPS, captures live selfie, and marks attendance automatically.
         </p>
       </div>
 
@@ -357,7 +315,6 @@ export default function Attendance({ onSuccess }) {
         </div>
       )}
 
-      {/* Live Camera Preview during auto-capture */}
       {cameraActive && (
         <div className="space-y-2">
           <video
@@ -368,7 +325,7 @@ export default function Attendance({ onSuccess }) {
             className="w-full h-52 border border-slate-200 rounded-xl object-cover bg-slate-950"
           />
           <p className="text-[11px] font-mono text-slate-500 text-center">
-            Capturing face automatically...
+            Capturing selfie automatically...
           </p>
         </div>
       )}
@@ -383,15 +340,12 @@ export default function Attendance({ onSuccess }) {
             className="w-14 h-12 rounded-lg object-cover border border-slate-200 shrink-0"
           />
           <div className="text-xs text-slate-600">
-            <div className="font-medium text-slate-900">
-              {stepPhase === 'scanning' ? 'Matching face descriptor...' : 'Saving attendance...'}
-            </div>
+            <div className="font-medium text-slate-900">Saving attendance...</div>
             <div className="text-[11px] text-slate-400">No extra submit needed</div>
           </div>
         </div>
       )}
 
-      {/* Single Action Button (Auto-submits without separate Submit button) */}
       <button
         type="button"
         disabled={busy}
