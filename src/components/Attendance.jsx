@@ -1,5 +1,18 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import * as faceapi from '@vladmandic/face-api';
 import { apiRequest } from '../api/client';
+
+let faceModelsLoaded = false;
+
+async function ensureFaceModelsLoaded() {
+  if (faceModelsLoaded) return;
+  await Promise.all([
+    faceapi.nets.ssdMobilenetv1.loadFromUri('/models'),
+    faceapi.nets.faceLandmark68Net.loadFromUri('/models'),
+    faceapi.nets.faceRecognitionNet.loadFromUri('/models'),
+  ]);
+  faceModelsLoaded = true;
+}
 
 export default function Attendance({ onSuccess }) {
   // NIELIT Agartala coordinates
@@ -12,6 +25,9 @@ export default function Attendance({ onSuccess }) {
   const [distance, setDistance] = useState(null);
   const [isInside, setIsInside] = useState(false);
   const [capturedImage, setCapturedImage] = useState(null);
+  const [faceDescriptor, setFaceDescriptor] = useState(null);
+  const [faceStatus, setFaceStatus] = useState('');
+  const [scanningFace, setScanningFace] = useState(false);
   const [submittedRecord, setSubmittedRecord] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -101,6 +117,8 @@ export default function Attendance({ onSuccess }) {
   const startCamera = async () => {
     setErrorMsg('');
     setCapturedImage(null);
+    setFaceDescriptor(null);
+    setFaceStatus('');
     stopCameraTracks();
 
     try {
@@ -116,7 +134,7 @@ export default function Attendance({ onSuccess }) {
     }
   };
 
-  const capturePhoto = () => {
+  const capturePhoto = async () => {
     const canvas = canvasRef.current;
     const video = videoRef.current;
     if (!canvas || !video) return;
@@ -129,9 +147,48 @@ export default function Attendance({ onSuccess }) {
     const context = canvas.getContext('2d');
     context.drawImage(video, 0, 0, width, height);
 
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-    setCapturedImage(dataUrl);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
     stopCameraTracks();
+
+    try {
+      setScanningFace(true);
+      setErrorMsg('');
+      setFaceStatus('Verifying live face geometry...');
+
+      await ensureFaceModelsLoaded();
+      const detections = await faceapi
+        .detectAllFaces(canvas)
+        .withFaceLandmarks()
+        .withFaceDescriptor();
+
+      if (detections.length === 0) {
+        setCapturedImage(null);
+        setFaceDescriptor(null);
+        setFaceStatus('');
+        setErrorMsg('Face detect nahi hua. Clear front selfie ke liye Retake karein.');
+        return;
+      }
+
+      if (detections.length > 1) {
+        setCapturedImage(null);
+        setFaceDescriptor(null);
+        setFaceStatus('');
+        setErrorMsg('Frame mein sirf 1 employee ka face hona chahiye.');
+        return;
+      }
+
+      const descriptorArray = Array.from(detections[0].descriptor);
+      setCapturedImage(dataUrl);
+      setFaceDescriptor(descriptorArray);
+      setFaceStatus('Live face captured & ready for backend verification');
+    } catch (err) {
+      setCapturedImage(null);
+      setFaceDescriptor(null);
+      setFaceStatus('');
+      setErrorMsg(err.message || 'Face scan failed. Check /models folder.');
+    } finally {
+      setScanningFace(false);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -143,8 +200,8 @@ export default function Attendance({ onSuccess }) {
       return;
     }
 
-    if (!capturedImage) {
-      setErrorMsg('Pehle live selfie capture karein.');
+    if (!capturedImage || !Array.isArray(faceDescriptor) || faceDescriptor.length !== 128) {
+      setErrorMsg('Pehle live selfie capture aur face scan complete karein.');
       return;
     }
 
@@ -157,6 +214,7 @@ export default function Attendance({ onSuccess }) {
           lng: coords.lng,
           accuracy: coords.accuracy,
           selfieBase64: capturedImage,
+          faceDescriptor,
         },
       });
 
@@ -175,6 +233,9 @@ export default function Attendance({ onSuccess }) {
     stopCameraTracks();
     setSubmittedRecord(null);
     setCapturedImage(null);
+    setFaceDescriptor(null);
+    setFaceStatus('');
+    setScanningFace(false);
     setIsInside(false);
     setCoords(null);
     setDistance(null);
@@ -229,7 +290,7 @@ export default function Attendance({ onSuccess }) {
           Mark Attendance
         </h2>
         <p className="text-sm text-gray-500 mt-0.5">
-          Authenticate via GPS geofence and live selfie (uploaded securely via backend to ImgBB & PostgreSQL).
+          Authenticate via GPS geofence, 1:1 face scan, and live selfie (uploaded securely via backend to ImgBB &amp; PostgreSQL).
         </p>
       </div>
 
@@ -270,23 +331,30 @@ export default function Attendance({ onSuccess }) {
         )}
       </div>
 
-      {/* Step 2: Live Selfie Capture */}
+      {/* Step 2: Live Selfie Capture + Face Descriptor */}
       {isInside && (
         <div className="border border-gray-200/80 p-5 rounded-xl bg-gray-50/40 space-y-4">
           <h3 className="font-semibold text-gray-900 text-sm flex items-center gap-2">
             <span className="w-6 h-6 rounded-full bg-gray-900 text-white flex items-center justify-center text-xs font-medium">
               2
             </span>
-            Live Selfie Capture
+            Live Selfie &amp; Face Verification
           </h3>
+
+          {scanningFace && (
+            <p className="text-xs font-medium text-gray-600 bg-white border border-gray-200 p-2.5 rounded-lg">
+              {faceStatus || 'Scanning face...'}
+            </p>
+          )}
 
           {!cameraActive && !capturedImage && (
             <button
               type="button"
+              disabled={scanningFace}
               onClick={startCamera}
-              className="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2 rounded-xl text-sm font-medium shadow-sm transition-all cursor-pointer"
+              className="bg-gray-900 hover:bg-gray-800 disabled:opacity-50 text-white px-4 py-2 rounded-xl text-sm font-medium shadow-sm transition-all cursor-pointer"
             >
-              Open Camera Feed
+              {scanningFace ? 'Scanning Face...' : 'Open Camera Feed'}
             </button>
           )}
 
@@ -302,10 +370,11 @@ export default function Attendance({ onSuccess }) {
               <div>
                 <button
                   type="button"
+                  disabled={scanningFace}
                   onClick={capturePhoto}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-medium shadow-sm transition-all cursor-pointer"
+                  className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white px-4 py-2 rounded-xl text-sm font-medium shadow-sm transition-all cursor-pointer"
                 >
-                  Capture Snapshot
+                  {scanningFace ? 'Scanning Face...' : 'Capture Snapshot'}
                 </button>
               </div>
             </div>
@@ -313,10 +382,10 @@ export default function Attendance({ onSuccess }) {
 
           <canvas ref={canvasRef} className="hidden" />
 
-          {capturedImage && (
+          {capturedImage && faceDescriptor && (
             <div className="space-y-3">
               <p className="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-100 p-2 rounded-lg inline-block">
-                ✓ Snapshot ready for backend upload
+                ✓ {faceStatus || 'Snapshot & face descriptor ready for backend upload'}
               </p>
               <div>
                 <img
@@ -328,6 +397,7 @@ export default function Attendance({ onSuccess }) {
               <div>
                 <button
                   type="button"
+                  disabled={scanningFace}
                   onClick={startCamera}
                   className="text-xs text-gray-600 hover:text-gray-900 font-medium underline cursor-pointer"
                 >
@@ -340,10 +410,10 @@ export default function Attendance({ onSuccess }) {
       )}
 
       {/* Final Submit */}
-      {isInside && capturedImage && (
+      {isInside && capturedImage && faceDescriptor && (
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || scanningFace}
           className="w-full bg-gray-900 hover:bg-gray-800 disabled:opacity-50 text-white p-3.5 rounded-xl font-semibold text-sm shadow-sm tracking-wide transition-all cursor-pointer"
         >
           {submitting ? 'Uploading to ImgBB & Saving to DB...' : 'Submit Verified Attendance'}
