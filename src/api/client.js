@@ -2,21 +2,43 @@ const RAW_API_BASE = import.meta.env.VITE_API_URL || '/api';
 const API_BASE = RAW_API_BASE.replace(/\/+$/, '');
 
 export function getToken() {
-  return localStorage.getItem('ga_token');
+  return (
+    localStorage.getItem('ga_token') ||
+    sessionStorage.getItem('ga_token_temp') ||
+    null
+  );
 }
 
 export function setToken(token) {
   if (token) {
     localStorage.setItem('ga_token', token);
+    sessionStorage.removeItem('ga_token_temp');
   } else {
     localStorage.removeItem('ga_token');
   }
 }
 
+function buildRequestUrl(path) {
+  const cleanPath = String(path || '').trim();
+  const normalizedPath = cleanPath.startsWith('/') ? cleanPath : `/${cleanPath}`;
+
+  if (API_BASE.endsWith('/api') && normalizedPath === '/api') {
+    return API_BASE;
+  }
+  if (API_BASE.endsWith('/api') && normalizedPath.startsWith('/api/')) {
+    return `${API_BASE}${normalizedPath.slice(4)}`;
+  }
+
+  return `${API_BASE}${normalizedPath}`;
+}
+
 export async function apiRequest(path, { method = 'GET', body, auth = true } = {}) {
-  const headers = {
-    'Content-Type': 'application/json',
-  };
+  const headers = {};
+  const hasBody = body !== undefined && body !== null;
+
+  if (hasBody) {
+    headers['Content-Type'] = 'application/json';
+  }
 
   if (auth) {
     const token = getToken();
@@ -25,17 +47,46 @@ export async function apiRequest(path, { method = 'GET', body, auth = true } = {
     }
   }
 
-  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const url = buildRequestUrl(path);
 
-  const res = await fetch(`${API_BASE}${normalizedPath}`, {
+  const res = await fetch(url, {
     method,
     headers,
-    body: body ? JSON.stringify(body) : undefined,
+    body: hasBody ? JSON.stringify(body) : undefined,
   });
 
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data.error || `Request failed (${res.status})`);
+  const contentType = res.headers.get('content-type') || '';
+  const rawText = await res.text();
+
+  let data = {};
+  if (rawText) {
+    const looksLikeJson =
+      contentType.includes('application/json') ||
+      contentType.includes('+json') ||
+      rawText.trim().startsWith('{') ||
+      rawText.trim().startsWith('[');
+
+    if (looksLikeJson) {
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        throw new Error(
+          `Invalid JSON response from ${url} (HTTP ${res.status}): ${rawText.slice(0, 140)}`
+        );
+      }
+    } else {
+      const snippet = rawText.replace(/\s+/g, ' ').trim().slice(0, 140);
+      throw new Error(
+        `Expected JSON from ${url} (HTTP ${res.status}), but received HTML/text: ${snippet}`
+      );
+    }
   }
+
+  if (!res.ok) {
+    throw new Error(
+      data.error || data.message || `Request failed (${res.status}) at ${url}`
+    );
+  }
+
   return data;
 }
