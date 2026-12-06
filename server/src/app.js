@@ -4,6 +4,8 @@ import dotenv from 'dotenv';
 import authRoutes from './routes/auth.routes.js';
 import attendanceRoutes from './routes/attendance.routes.js';
 import adminRoutes from './routes/admin.routes.js';
+import aiRoutes from './routes/ai.routes.js';
+import leavesRoutes from './routes/leaves.routes.js';
 
 dotenv.config();
 
@@ -32,12 +34,14 @@ app.use(
 app.use(express.json({ limit: '10mb' }));
 
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, service: 'GeoAttend Backend' });
+  res.json({ ok: true, service: 'WorksyHQ Backend' });
 });
 
 app.use('/api/auth', authRoutes);
 app.use('/api/attendance', attendanceRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/ai', aiRoutes);
+app.use('/api/leaves', leavesRoutes);
 
 app.use((err, _req, res, _next) => {
   console.error(err);
@@ -48,7 +52,7 @@ app.use((err, _req, res, _next) => {
 if (!process.env.VERCEL) {
   const port = process.env.PORT || 5000;
   app.listen(port, '0.0.0.0', () => {
-    console.log(`GeoAttend backend running on http://0.0.0.0:${port}`);
+    console.log(`WorksyHQ backend running on http://0.0.0.0:${port}`);
   });
 }
 
