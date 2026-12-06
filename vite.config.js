@@ -9,8 +9,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['pwa192.png', 'pwa512.png'],
       manifest: {
-        name: 'GeoAttend — NIELIT Agartala',
-        short_name: 'GeoAttend',
+        name: 'WorksyHQ — NIELIT Agartala',
+        short_name: 'WorksyHQ',
         description: 'Campus GPS Geofence & Live Selfie Attendance System',
         theme_color: '#FAFAFA',
         background_color: '#FAFAFA',

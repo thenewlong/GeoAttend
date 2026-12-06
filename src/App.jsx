@@ -51,7 +51,7 @@ export default function App() {
   if (checkingSession) {
     return (
       <div className="min-h-screen bg-[#F8F8F3] flex items-center justify-center font-bold text-[#191D19]">
-        Loading GeoAttend...
+        let's Connect WorksyHQ...
       </div>
     );
   }
@@ -63,7 +63,7 @@ export default function App() {
         <div className="min-h-screen bg-[#F8F8F3]">
           <header className="bg-white border-b-2 border-[#191D19] px-6 py-3.5 flex items-center justify-between">
             <div className="font-extrabold text-[#191D19]">
-              NIELIT GeoAttend <span className="text-xs ml-2 px-2 py-0.5 rounded bg-[#FFD84D] border border-[#191D19]">Admin</span>
+              WorksyHQ <span className="text-xs ml-2 px-2 py-0.5 rounded bg-[#FFD84D] border border-[#191D19]">Admin</span>
             </div>
             <button
               type="button"
