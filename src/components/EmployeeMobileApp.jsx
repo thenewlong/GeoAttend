@@ -203,18 +203,24 @@ function ShieldIcon({ className = 'w-3.5 h-3.5' }) {
 }
 
 const QUICK_LEAVE_TAGS = [
-  'Sick / Fever',
+  'Sick Leave',
   'Late Check-In',
   'Half Day',
   'Personal Work',
-  'Official Field Work',
+  'Official Duty',
+];
+
+const NAV_ITEMS = [
+  { id: 'home', label: 'Home', Icon: HomeIcon },
+  { id: 'leave', label: 'Requests', Icon: SparkleIcon },
+  { id: 'history', label: 'History', Icon: HistoryIcon },
+  { id: 'profile', label: 'Profile', Icon: ProfileIcon },
 ];
 
 export default function EmployeeMobileApp({ user, onLogout }) {
   const [darkMode, setDarkMode] = useState(() => {
     try {
-      const saved = localStorage.getItem('ga_theme_mode');
-      return saved === 'dark';
+      return localStorage.getItem('ga_theme_mode') === 'dark';
     } catch {
       return false;
     }
@@ -225,7 +231,7 @@ export default function EmployeeMobileApp({ user, onLogout }) {
   const [loading, setLoading] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // AI Leave / Regularization States
+  // Leave / Regularization States
   const [selectedTag, setSelectedTag] = useState('');
   const [keywords, setKeywords] = useState('');
   const [generatingDraft, setGeneratingDraft] = useState(false);
@@ -267,7 +273,7 @@ export default function EmployeeMobileApp({ user, onLogout }) {
       const data = await apiRequest('/leaves');
       setMyLeaves(data?.requests || []);
     } catch (err) {
-      console.error('Failed to load leaves:', err);
+      console.error('Failed to load requests:', err);
     } finally {
       setLoadingLeaves(false);
     }
@@ -278,8 +284,16 @@ export default function EmployeeMobileApp({ user, onLogout }) {
     loadMyLeaves();
   }, [loadDashboard, loadMyLeaves]);
 
-  const handleGenerateLeaveDraft = async () => {
-    if (!selectedTag && !keywords.trim()) return;
+  const handleGenerateLeaveDraft = async (e) => {
+    if (e) e.preventDefault();
+    if (!selectedTag && !keywords.trim()) {
+      setLeaveFeedback({
+        type: 'error',
+        text: 'Select a reason tag or enter a short note first.',
+      });
+      return;
+    }
+
     setGeneratingDraft(true);
     setLeaveFeedback({ type: '', text: '' });
     try {
@@ -296,7 +310,7 @@ export default function EmployeeMobileApp({ user, onLogout }) {
     } catch (err) {
       setLeaveFeedback({
         type: 'error',
-        text: err?.message || 'AI draft generate nahi ho paya, dobara koshish karein.',
+        text: err?.message || 'Unable to generate draft right now. Please try again.',
       });
     } finally {
       setGeneratingDraft(false);
@@ -317,7 +331,7 @@ export default function EmployeeMobileApp({ user, onLogout }) {
       });
       setLeaveFeedback({
         type: 'success',
-        text: 'Application Admin ko successfully bhej di gayi hai ✓',
+        text: 'Request submitted to Admin.',
       });
       setLeaveDraft(null);
       setKeywords('');
@@ -326,7 +340,7 @@ export default function EmployeeMobileApp({ user, onLogout }) {
     } catch (err) {
       setLeaveFeedback({
         type: 'error',
-        text: err?.message || 'Submit karne mein error aaya, please retry karein.',
+        text: err?.message || 'Could not submit request. Please try again.',
       });
     } finally {
       setSubmittingLeave(false);
@@ -363,18 +377,30 @@ export default function EmployeeMobileApp({ user, onLogout }) {
     return `${String(hour12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${ampm}`;
   };
 
+  const statusBadgeStyle = (status) => {
+    const normalized = String(status || 'pending').toLowerCase();
+    if (normalized.includes('approv')) {
+      return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-600/20';
+    }
+    if (normalized.includes('reject') || normalized.includes('declin')) {
+      return 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-600/20';
+    }
+    return 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-600/20';
+  };
+
   return (
     <div
-      className={`min-h-screen bg-[#FAFAFA] dark:bg-[#0B0B0C] text-[#1D1D1F] dark:text-[#F5F5F7] antialiased selection:bg-[#1D1D1F] selection:text-white dark:selection:bg-emerald-500 dark:selection:text-slate-950 pb-28 overflow-x-hidden transition-colors duration-300 ${
+      className={`min-h-screen bg-[#FAFAFA] dark:bg-[#0B0B0C] text-[#1D1D1F] dark:text-[#F5F5F7] antialiased selection:bg-[#1D1D1F] selection:text-white dark:selection:bg-emerald-500 dark:selection:text-slate-950 pb-28 md:pb-12 overflow-x-hidden transition-colors duration-300 ${
         darkMode ? 'dark' : ''
       }`}
     >
-      {/* Apple Frosted Top Header */}
-      <header className="sticky top-0 z-20 bg-[#FAFAFA]/85 dark:bg-[#0B0B0C]/85 backdrop-blur-xl border-b border-black/[0.06] dark:border-white/[0.08] px-4 sm:px-5 py-3">
-        <div className="max-w-md mx-auto flex items-center justify-between gap-3">
-          <div
+      {/* Top Header (Mobile + Desktop) */}
+      <header className="sticky top-0 z-20 bg-[#FAFAFA]/85 dark:bg-[#0B0B0C]/85 backdrop-blur-xl border-b border-black/[0.06] dark:border-white/[0.08] px-4 sm:px-6 py-3">
+        <div className="max-w-md md:max-w-3xl mx-auto flex items-center justify-between gap-4">
+          <button
+            type="button"
             onClick={() => setActiveTab('home')}
-            className="flex items-center gap-2.5 cursor-pointer min-w-0 group"
+            className="flex items-center gap-2.5 cursor-pointer min-w-0 group text-left"
           >
             <img
               src={brandLogo}
@@ -385,18 +411,43 @@ export default function EmployeeMobileApp({ user, onLogout }) {
               <div className="text-[10px] font-mono uppercase tracking-wider text-[#6E6E73] dark:text-[#A1A1AA] truncate">
                 WorksyHQ
               </div>
-              <div className="text-[11px] font-medium text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
+              <div className="text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
                 {firstName}
               </div>
             </div>
-          </div>
+          </button>
+
+          {/* Desktop Navigation */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden md:flex items-center gap-1 bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-full p-1"
+          >
+            {NAV_ITEMS.map(({ id, label, Icon }) => {
+              const isActive = activeTab === id || (id === 'home' && activeTab === 'mark');
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setActiveTab(id)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
+                    isActive
+                      ? 'bg-[#1D1D1F] dark:bg-white text-white dark:text-[#0B0B0C]'
+                      : 'text-[#6E6E73] dark:text-[#A1A1AA] hover:text-[#1D1D1F] dark:hover:text-white'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </nav>
 
           <div className="flex items-center gap-2 shrink-0">
-            {/* Compact Light / Dark Icon Toggle */}
+            {/* Light / Dark Toggle */}
             <div
               role="group"
               aria-label="Theme mode"
-              className="inline-flex items-center p-0.5 rounded-full bg-white dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.1] shadow-2xs"
+              className="inline-flex items-center p-0.5 rounded-full bg-white dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.1]"
             >
               <button
                 type="button"
@@ -405,7 +456,7 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                 title="Light Mode"
                 className={`w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
                   !darkMode
-                    ? 'bg-[#1D1D1F] text-white shadow-2xs'
+                    ? 'bg-[#1D1D1F] text-white'
                     : 'text-[#A1A1AA] hover:text-white'
                 }`}
               >
@@ -418,7 +469,7 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                 title="Dark Mode"
                 className={`w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
                   darkMode
-                    ? 'bg-white text-[#0B0B0C] shadow-2xs'
+                    ? 'bg-white text-[#0B0B0C]'
                     : 'text-[#6E6E73] hover:text-[#1D1D1F]'
                 }`}
               >
@@ -426,12 +477,13 @@ export default function EmployeeMobileApp({ user, onLogout }) {
               </button>
             </div>
 
+            {/* Account Menu */}
             <div className="relative shrink-0">
               <button
                 type="button"
-                onClick={() => setMenuOpen(!menuOpen)}
-                aria-label="Menu"
-                className="w-9 h-9 rounded-full bg-white dark:bg-[#141416] hover:bg-[#F5F5F7] dark:hover:bg-[#1C1C20] border border-black/[0.08] dark:border-white/[0.1] shadow-2xs flex flex-col items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
+                onClick={() => setMenuOpen((prev) => !prev)}
+                aria-label="Account menu"
+                className="w-9 h-9 rounded-full bg-white dark:bg-[#141416] hover:bg-[#F5F5F7] dark:hover:bg-[#1C1C20] border border-black/[0.08] dark:border-white/[0.1] flex flex-col items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
               >
                 <span className="w-3.5 h-[1.5px] bg-[#1D1D1F] dark:bg-[#F5F5F7] block rounded-full" />
                 <span className="w-3.5 h-[1.5px] bg-[#1D1D1F] dark:bg-[#F5F5F7] block rounded-full" />
@@ -439,16 +491,16 @@ export default function EmployeeMobileApp({ user, onLogout }) {
               </button>
 
               {menuOpen && (
-                <div className="absolute right-0 mt-2 w-44 bg-white/95 dark:bg-[#141416]/95 backdrop-blur-xl border border-black/[0.08] dark:border-white/[0.1] rounded-2xl shadow-[0_14px_30px_-10px_rgba(0,0,0,0.16)] dark:shadow-[0_16px_32px_-10px_rgba(0,0,0,0.85)] p-1.5 z-30 transition-all duration-200">
+                <div className="absolute right-0 mt-2 w-44 bg-white/95 dark:bg-[#141416]/95 backdrop-blur-xl border border-black/[0.08] dark:border-white/[0.1] rounded-2xl shadow-lg p-1.5 z-30">
                   <button
                     type="button"
                     onClick={() => {
                       setMenuOpen(false);
                       setActiveTab('leave');
                     }}
-                    className="w-full text-left px-3 py-2 text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] rounded-xl hover:bg-[#F5F5F7] dark:hover:bg-[#1C1C20] cursor-pointer transition-colors"
+                    className="w-full text-left px-3 py-2 text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] rounded-xl hover:bg-[#F5F5F7] dark:hover:bg-[#1C1C20] cursor-pointer"
                   >
-                    AI Leave Request
+                    Requests &amp; Leave
                   </button>
                   <button
                     type="button"
@@ -456,9 +508,9 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                       setMenuOpen(false);
                       setActiveTab('profile');
                     }}
-                    className="w-full text-left px-3 py-2 text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] rounded-xl hover:bg-[#F5F5F7] dark:hover:bg-[#1C1C20] cursor-pointer transition-colors"
+                    className="w-full text-left px-3 py-2 text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] rounded-xl hover:bg-[#F5F5F7] dark:hover:bg-[#1C1C20] cursor-pointer"
                   >
-                    My Profile
+                    Profile
                   </button>
                   <button
                     type="button"
@@ -466,9 +518,9 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                       setMenuOpen(false);
                       onLogout();
                     }}
-                    className="w-full text-left px-3 py-2 text-xs font-medium text-rose-600 dark:text-rose-400 rounded-xl hover:bg-rose-50/80 dark:hover:bg-rose-950/50 cursor-pointer transition-colors"
+                    className="w-full text-left px-3 py-2 text-xs font-medium text-rose-600 dark:text-rose-400 rounded-xl hover:bg-rose-50/80 dark:hover:bg-rose-950/50 cursor-pointer"
                   >
-                    Logout
+                    Sign Out
                   </button>
                 </div>
               )}
@@ -478,16 +530,16 @@ export default function EmployeeMobileApp({ user, onLogout }) {
       </header>
 
       {/* Main Content Container */}
-      <main className="max-w-md mx-auto px-4 sm:px-5 pt-6 space-y-6">
+      <main className="max-w-md md:max-w-3xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
         {/* MARK ATTENDANCE SCREEN */}
         {activeTab === 'mark' && (
           <div className="space-y-4">
             <button
               type="button"
               onClick={() => setActiveTab('home')}
-              className="bg-white dark:bg-[#141416] hover:bg-[#F5F5F7] dark:hover:bg-[#1C1C20] text-[#1D1D1F] dark:text-[#F5F5F7] border border-black/[0.08] dark:border-white/[0.1] rounded-full px-4 py-1.5 text-xs font-medium shadow-2xs cursor-pointer transition-all active:scale-95"
+              className="bg-white dark:bg-[#141416] hover:bg-[#F5F5F7] dark:hover:bg-[#1C1C20] text-[#1D1D1F] dark:text-[#F5F5F7] border border-black/[0.08] dark:border-white/[0.1] rounded-full px-4 py-1.5 text-xs font-medium cursor-pointer transition-all"
             >
-              ← Back to Dashboard
+              Back to Home
             </button>
             <Attendance
               onSuccess={() => {
@@ -501,83 +553,73 @@ export default function EmployeeMobileApp({ user, onLogout }) {
         {/* HOME TAB */}
         {activeTab === 'home' && (
           <div className="space-y-6">
-            {/* Greeting & Live Pill */}
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               <div className="inline-flex items-center gap-1.5 bg-white dark:bg-[#141416] border border-black/[0.06] dark:border-white/[0.08] rounded-full px-3 py-0.5 text-[10px] font-mono uppercase tracking-wider text-[#6E6E73] dark:text-[#A1A1AA]">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 animate-pulse" />
-                <span>Employee Workspace</span>
+                <span>Workspace</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] leading-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
-                {greeting}, <span className="text-emerald-700 dark:text-emerald-400">{firstName}</span>
+                {greeting},{' '}
+                <span className="text-emerald-700 dark:text-emerald-400">{firstName}</span>
               </h1>
               <p className="text-xs sm:text-sm text-[#6E6E73] dark:text-[#A1A1AA]">
-                Campus check-in status, policy rules, and live activity.
+                Check-in status, attendance rules, and quick actions.
               </p>
             </div>
 
             {/* Hero Status Card */}
-            <div
-              className={`relative overflow-hidden rounded-2xl p-5 border transition-all duration-300 ${
-                todayRecord
-                  ? 'bg-white dark:bg-[#141416] border-emerald-600/20 dark:border-emerald-500/30 shadow-[0_10px_26px_-14px_rgba(16,185,129,0.25)]'
-                  : 'bg-white dark:bg-[#141416] border-black/[0.07] dark:border-white/[0.08] shadow-[0_4px_16px_-6px_rgba(0,0,0,0.06)] dark:shadow-[0_8px_24px_-12px_rgba(0,0,0,0.7)]'
-              }`}
-            >
-              <div className="relative z-10 flex items-center gap-4">
-                <div className="relative shrink-0">
-                  {todayRecord && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-0 rounded-full bg-emerald-400/30 animate-ping"
-                    />
-                  )}
-                  <div
-                    className={`relative w-12 h-12 rounded-full border flex items-center justify-center text-base font-bold ${
-                      todayRecord
-                        ? 'bg-emerald-600 text-white border-emerald-700'
-                        : 'bg-[#F5F5F7] dark:bg-[#1C1C20] text-[#1D1D1F] dark:text-[#F5F5F7] border-black/[0.1] dark:border-white/[0.1]'
-                    }`}
-                  >
-                    {todayRecord ? '✓' : '•'}
-                  </div>
+            <div className="rounded-2xl p-5 bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] shadow-xs">
+              <div className="flex items-center gap-4">
+                <div
+                  className={`w-12 h-12 rounded-full border flex items-center justify-center text-base font-bold shrink-0 ${
+                    todayRecord
+                      ? 'bg-emerald-600 text-white border-emerald-700'
+                      : 'bg-[#F5F5F7] dark:bg-[#1C1C20] text-[#1D1D1F] dark:text-[#F5F5F7] border-black/[0.1] dark:border-white/[0.1]'
+                  }`}
+                >
+                  {todayRecord ? '✓' : '•'}
                 </div>
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className={`text-[10px] font-mono uppercase tracking-wider font-semibold ${
-                        todayRecord ? 'text-emerald-700 dark:text-emerald-400' : 'text-[#6E6E73] dark:text-[#A1A1AA]'
+                        todayRecord
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : 'text-[#6E6E73] dark:text-[#A1A1AA]'
                       }`}
                     >
-                      {todayRecord ? 'Verified Today' : 'Pending Check-In'}
+                      {todayRecord ? 'Checked In' : 'Not Checked In'}
                     </span>
-                    <span className="text-[11px] font-mono text-[#86868B] dark:text-[#71717A]">{currentTime}</span>
+                    <span className="text-[11px] font-mono text-[#86868B] dark:text-[#71717A]">
+                      {currentTime}
+                    </span>
                   </div>
                   <h2 className="text-base sm:text-lg font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] mt-0.5">
-                    {todayRecord ? "You're checked in" : "You're not checked in yet"}
+                    {todayRecord ? "You're checked in today" : 'Mark your attendance today'}
                   </h2>
                   <p className="text-xs text-[#6E6E73] dark:text-[#A1A1AA] mt-1 flex items-center gap-1.5 truncate">
                     <PinIcon className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
                     <span className="truncate">
                       {todayRecord
-                        ? `Logged at ${formatTime12(todayRecord.check_in_time)} · ${todayRecord.distance_meters}m`
-                        : 'NIELIT Agartala GPS + live selfie'}
+                        ? `Recorded at ${formatTime12(todayRecord.check_in_time)} · ${todayRecord.distance_meters}m`
+                        : 'Location and selfie required within campus zone'}
                     </span>
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Primary Soft-Brutalist CTA + Secondary Pills */}
+            {/* Primary & Secondary Actions */}
             <div className="space-y-2.5">
               {!todayRecord && (
                 <button
                   type="button"
                   onClick={() => setActiveTab('mark')}
-                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white border-[1.5px] border-[#1D1D1F] dark:border-emerald-300 shadow-[4px_4px_0px_#1D1D1F] dark:shadow-[4px_4px_0px_rgba(16,185,129,0.35)] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0px_#1D1D1F] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none font-semibold text-sm py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2.5 cursor-pointer transition-all duration-150"
+                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2.5 cursor-pointer transition-all"
                 >
                   <CameraIcon className="w-4 h-4 text-white" />
-                  <span>Mark Attendance Now</span>
+                  <span>Check In Now</span>
                 </button>
               )}
 
@@ -585,24 +627,24 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                 <button
                   type="button"
                   onClick={() => setActiveTab('leave')}
-                  className="w-full bg-[#1D1D1F] dark:bg-white hover:bg-[#333336] dark:hover:bg-[#E4E4E7] text-white dark:text-[#0B0B0C] font-medium text-xs py-3 px-3 rounded-full shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-[0.99]"
+                  className="w-full bg-[#1D1D1F] dark:bg-white hover:bg-[#333336] dark:hover:bg-[#E4E4E7] text-white dark:text-[#0B0B0C] font-medium text-xs py-3 px-3 rounded-full flex items-center justify-center gap-1.5 cursor-pointer transition-all"
                 >
                   <SparkleIcon className="w-3.5 h-3.5 text-emerald-400 dark:text-emerald-600 shrink-0" />
-                  <span>AI Leave Letter</span>
+                  <span>Leave &amp; Regularization</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setActiveTab('history')}
-                  className="w-full bg-white dark:bg-[#141416] hover:bg-[#F5F5F7] dark:hover:bg-[#1C1C20] text-[#1D1D1F] dark:text-[#F5F5F7] font-medium text-xs py-3 px-3 rounded-full border border-black/[0.08] dark:border-white/[0.1] shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-[0.99]"
+                  className="w-full bg-white dark:bg-[#141416] hover:bg-[#F5F5F7] dark:hover:bg-[#1C1C20] text-[#1D1D1F] dark:text-[#F5F5F7] font-medium text-xs py-3 px-3 rounded-full border border-black/[0.08] dark:border-white/[0.1] flex items-center justify-center gap-1.5 cursor-pointer transition-all"
                 >
                   <HistoryIcon className="w-3.5 h-3.5 text-[#6E6E73] dark:text-[#A1A1AA] shrink-0" />
-                  <span>History</span>
+                  <span>Attendance History</span>
                 </button>
               </div>
             </div>
 
-            {/* 2-Column Mobile Grid: Today's Rules */}
+            {/* Policy Summary */}
             <div className="space-y-3 pt-1">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-sm font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
@@ -615,25 +657,24 @@ export default function EmployeeMobileApp({ user, onLogout }) {
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4 shadow-[0_2px_8px_-4px_rgba(0,0,0,0.04)] hover:-translate-y-0.5 transition-all">
+                <div className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4">
                   <div className="text-[11px] text-[#6E6E73] dark:text-[#A1A1AA] flex items-center gap-1.5">
                     <ClockIcon className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
                     <span>Check-In Window</span>
                   </div>
-                  <div className="font-mono font-semibold text-xs text-[#1D1D1F] dark:text-[#F5F5F7] mt-2 leading-snug">
+                  <div className="font-mono font-semibold text-xs text-[#1D1D1F] dark:text-[#F5F5F7] mt-2">
                     {formatTime12(policy.window_start)} – {formatTime12(policy.window_end)}
                   </div>
                 </div>
 
-                <div className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4 shadow-[0_2px_8px_-4px_rgba(0,0,0,0.04)] hover:-translate-y-0.5 transition-all">
+                <div className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4">
                   <div className="text-[11px] text-[#6E6E73] dark:text-[#A1A1AA] flex items-center gap-1.5">
                     <PinIcon className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
-                    <span>Campus Geofence</span>
+                    <span>Allowed Radius</span>
                   </div>
                   <div className="font-mono font-semibold text-xs text-[#1D1D1F] dark:text-[#F5F5F7] mt-2 flex items-center justify-between">
                     <span>{policy.radius_meters} m</span>
-                    <span className="inline-flex items-center gap-1 text-[10px] font-sans font-medium text-emerald-700 dark:text-emerald-400">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
+                    <span className="text-[10px] font-sans font-medium text-emerald-700 dark:text-emerald-400">
                       {todayRecord ? 'Present' : 'Ready'}
                     </span>
                   </div>
@@ -641,7 +682,7 @@ export default function EmployeeMobileApp({ user, onLogout }) {
               </div>
             </div>
 
-            {/* Recent Activity Timeline */}
+            {/* Recent Activity */}
             <div className="space-y-3 pt-1">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
@@ -650,9 +691,9 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                 <button
                   type="button"
                   onClick={() => setActiveTab('history')}
-                  className="text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 cursor-pointer"
+                  className="text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
                 >
-                  See all →
+                  View all
                 </button>
               </div>
 
@@ -665,13 +706,13 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                   {!todayRecord && (
                     <div
                       onClick={() => setActiveTab('mark')}
-                      className="bg-white dark:bg-[#141416] hover:bg-[#F5F5F7]/70 dark:hover:bg-[#1C1C20] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-3.5 flex items-center justify-between cursor-pointer transition-all hover:-translate-y-0.5"
+                      className="bg-white dark:bg-[#141416] hover:bg-[#F5F5F7]/70 dark:hover:bg-[#1C1C20] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-3.5 flex items-center justify-between cursor-pointer transition-colors"
                     >
                       <div className="flex items-center gap-3">
                         <span className="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0" />
                         <div>
                           <div className="font-medium text-xs sm:text-sm text-[#1D1D1F] dark:text-[#F5F5F7]">
-                            Attendance not marked today
+                            Attendance pending today
                           </div>
                           <div className="text-[11px] text-[#6E6E73] dark:text-[#A1A1AA] mt-0.5">
                             Tap to check in · {currentTime}
@@ -686,7 +727,7 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                     <div
                       key={rec.id}
                       onClick={() => setActiveTab('history')}
-                      className="bg-white dark:bg-[#141416] hover:bg-[#F5F5F7]/70 dark:hover:bg-[#1C1C20] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-3.5 flex items-center justify-between cursor-pointer transition-all hover:-translate-y-0.5"
+                      className="bg-white dark:bg-[#141416] hover:bg-[#F5F5F7]/70 dark:hover:bg-[#1C1C20] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-3.5 flex items-center justify-between cursor-pointer transition-colors"
                     >
                       <div className="flex items-center gap-3">
                         <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shrink-0" />
@@ -708,33 +749,37 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                 </div>
               )}
 
-              {/* Bottom Privacy Pill */}
               <div className="bg-white dark:bg-[#141416] border border-black/[0.06] dark:border-white/[0.08] rounded-2xl px-4 py-3 text-xs text-[#424245] dark:text-[#B4B4BC] flex items-center gap-2.5">
                 <ShieldIcon className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
-                <span>GPS &amp; camera run strictly during active check-in.</span>
+                <span>Location and camera are used only during active check-in.</span>
               </div>
             </div>
           </div>
         )}
 
-        {/* AI LEAVE / REGULARIZATION TAB */}
+        {/* LEAVE & REGULARIZATION REQUESTS TAB */}
         {activeTab === 'leave' && (
-          <div className="space-y-5">
-            <div className="border-b border-black/[0.06] dark:border-white/[0.08] pb-3">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                WorksyHQ Smart Assistant
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-black/[0.06] dark:border-white/[0.08] pb-3.5">
+              <div>
+                <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                  Smart Request Assistant
+                </div>
+                <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] mt-0.5">
+                  Leave &amp; Regularization
+                </h2>
+                <p className="text-xs sm:text-sm text-[#6E6E73] dark:text-[#A1A1AA] mt-0.5">
+                  Pick a reason tag or type a brief note to generate a ready-to-send request.
+                </p>
               </div>
-              <h2 className="text-xl font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] mt-0.5">
-                1-Tap Leave / Regularization
-              </h2>
-              <p className="text-xs text-[#6E6E73] dark:text-[#A1A1AA] mt-0.5">
-                Bas tag chunein ya short keyword likhein — AI formal letter likh kar Admin ko bhej dega.
-              </p>
             </div>
 
             {/* Composer Card */}
-            <div className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4 space-y-3.5 shadow-2xs">
-              <div className="flex flex-wrap gap-1.5">
+            <form
+              onSubmit={handleGenerateLeaveDraft}
+              className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4 sm:p-5 space-y-4 shadow-2xs"
+            >
+              <div className="flex flex-wrap gap-2">
                 {QUICK_LEAVE_TAGS.map((tag) => {
                   const active = selectedTag === tag;
                   return (
@@ -742,10 +787,10 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                       key={tag}
                       type="button"
                       onClick={() => setSelectedTag(active ? '' : tag)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer ${
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer ${
                         active
                           ? 'bg-[#1D1D1F] dark:bg-white text-white dark:text-[#0B0B0C] border-transparent'
-                          : 'bg-[#F5F5F7] dark:bg-[#1C1C20] text-[#424245] dark:text-[#D4D4D8] border-black/[0.06] dark:border-white/[0.08]'
+                          : 'bg-[#F5F5F7] dark:bg-[#1C1C20] text-[#424245] dark:text-[#D4D4D8] border-black/[0.06] dark:border-white/[0.08] hover:border-black/[0.15] dark:hover:border-white/[0.2]'
                       }`}
                     >
                       {tag}
@@ -754,99 +799,142 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                 })}
               </div>
 
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2.5">
                 <input
                   type="text"
-                  maxLength={120}
+                  maxLength={140}
                   value={keywords}
                   onChange={(e) => setKeywords(e.target.value)}
-                  placeholder="e.g. kal fever hai 2 din / traffic delay 15m"
-                  className="flex-1 bg-[#F5F5F7] dark:bg-[#1C1C20] border border-black/[0.08] dark:border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-[#1D1D1F] dark:text-[#F5F5F7] placeholder-[#86868B] focus:outline-none"
+                  placeholder="e.g. fever for 2 days tomorrow or 15m late due to traffic"
+                  className="flex-1 bg-[#F5F5F7] dark:bg-[#1C1C20] border border-black/[0.08] dark:border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-[#1D1D1F] dark:text-[#F5F5F7] placeholder-[#86868B] focus:outline-none focus:ring-2 focus:ring-emerald-600/30"
                 />
                 <button
-                  type="button"
-                  onClick={handleGenerateLeaveDraft}
+                  type="submit"
                   disabled={generatingDraft || (!selectedTag && !keywords.trim())}
-                  className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-semibold text-xs px-4 py-2.5 rounded-xl shrink-0 cursor-pointer transition-all"
+                  className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-xs sm:text-sm px-5 py-2.5 rounded-xl flex items-center justify-center gap-2 shrink-0 cursor-pointer transition-colors"
                 >
-                  {generatingDraft ? 'Writing...' : 'Write AI'}
+                  <SparkleIcon className="w-4 h-4" />
+                  <span>{generatingDraft ? 'Drafting...' : 'Write AI'}</span>
                 </button>
               </div>
 
-              {/* AI Ready Application Preview & Edit */}
-              {leaveDraft && (
-                <div className="bg-[#F5F5F7] dark:bg-[#1C1C20] border border-black/[0.08] dark:border-white/[0.1] rounded-xl p-3.5 space-y-2.5">
-                  <div className="flex items-center justify-between text-[11px] font-mono text-emerald-700 dark:text-emerald-400">
-                    <span>{leaveDraft.request_type}</span>
-                    <span>
-                      {leaveDraft.from_date}
-                      {leaveDraft.to_date && leaveDraft.to_date !== leaveDraft.from_date
-                        ? ` → ${leaveDraft.to_date}`
-                        : ''}
-                    </span>
-                  </div>
-
-                  <input
-                    type="text"
-                    value={leaveDraft.subject}
-                    onChange={(e) =>
-                      setLeaveDraft({ ...leaveDraft, subject: e.target.value })
-                    }
-                    className="w-full bg-white dark:bg-[#141416] border border-black/[0.06] dark:border-white/[0.08] rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]"
-                  />
-
-                  <textarea
-                    rows={5}
-                    value={leaveDraft.body}
-                    onChange={(e) =>
-                      setLeaveDraft({ ...leaveDraft, body: e.target.value })
-                    }
-                    className="w-full bg-white dark:bg-[#141416] border border-black/[0.06] dark:border-white/[0.08] rounded-lg p-2.5 text-xs leading-relaxed text-[#424245] dark:text-[#D4D4D8]"
-                  />
-
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setLeaveDraft(null)}
-                      className="px-3 py-2.5 rounded-xl text-xs font-medium bg-white dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.1] text-[#6E6E73] dark:text-[#A1A1AA] cursor-pointer"
-                    >
-                      Discard
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleSubmitLeaveToAdmin}
-                      disabled={submittingLeave}
-                      className="flex-1 bg-[#1D1D1F] dark:bg-white hover:bg-[#333336] dark:hover:bg-[#E4E4E7] disabled:opacity-50 text-white dark:text-[#0B0B0C] font-semibold text-xs py-2.5 rounded-xl cursor-pointer transition-all"
-                    >
-                      {submittingLeave ? 'Sending to Admin...' : 'Send Application to Admin →'}
-                    </button>
-                  </div>
-                </div>
-              )}
-
               {leaveFeedback.text && (
                 <div
-                  className={`text-xs font-medium ${
-                    leaveFeedback.type === 'error'
-                      ? 'text-rose-600 dark:text-rose-400'
-                      : 'text-emerald-700 dark:text-emerald-400'
+                  role="status"
+                  className={`rounded-xl px-3.5 py-2.5 text-xs border ${
+                    leaveFeedback.type === 'success'
+                      ? 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border-emerald-600/20'
+                      : 'bg-rose-500/10 text-rose-800 dark:text-rose-300 border-rose-600/20'
                   }`}
                 >
                   {leaveFeedback.text}
                 </div>
               )}
-            </div>
+
+              {/* Editable Draft Preview */}
+              {leaveDraft && (
+                <div className="pt-3 border-t border-black/[0.06] dark:border-white/[0.08] space-y-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div>
+                      <label className="block text-[11px] text-[#6E6E73] dark:text-[#A1A1AA] mb-1">
+                        Request Type
+                      </label>
+                      <input
+                        type="text"
+                        value={leaveDraft.request_type || ''}
+                        onChange={(e) =>
+                          setLeaveDraft({ ...leaveDraft, request_type: e.target.value })
+                        }
+                        className="w-full bg-[#F5F5F7] dark:bg-[#1C1C20] border border-black/[0.08] dark:border-white/[0.1] rounded-xl px-3 py-2 text-xs text-[#1D1D1F] dark:text-[#F5F5F7]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-[#6E6E73] dark:text-[#A1A1AA] mb-1">
+                        From Date
+                      </label>
+                      <input
+                        type="date"
+                        value={leaveDraft.from_date || ''}
+                        onChange={(e) =>
+                          setLeaveDraft({ ...leaveDraft, from_date: e.target.value })
+                        }
+                        className="w-full bg-[#F5F5F7] dark:bg-[#1C1C20] border border-black/[0.08] dark:border-white/[0.1] rounded-xl px-3 py-2 text-xs text-[#1D1D1F] dark:text-[#F5F5F7]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-[#6E6E73] dark:text-[#A1A1AA] mb-1">
+                        To Date
+                      </label>
+                      <input
+                        type="date"
+                        value={leaveDraft.to_date || ''}
+                        onChange={(e) =>
+                          setLeaveDraft({ ...leaveDraft, to_date: e.target.value })
+                        }
+                        className="w-full bg-[#F5F5F7] dark:bg-[#1C1C20] border border-black/[0.08] dark:border-white/[0.1] rounded-xl px-3 py-2 text-xs text-[#1D1D1F] dark:text-[#F5F5F7]"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] text-[#6E6E73] dark:text-[#A1A1AA] mb-1">
+                      Subject
+                    </label>
+                    <input
+                      type="text"
+                      value={leaveDraft.subject || ''}
+                      onChange={(e) =>
+                        setLeaveDraft({ ...leaveDraft, subject: e.target.value })
+                      }
+                      className="w-full bg-[#F5F5F7] dark:bg-[#1C1C20] border border-black/[0.08] dark:border-white/[0.1] rounded-xl px-3 py-2 text-xs sm:text-sm text-[#1D1D1F] dark:text-[#F5F5F7]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] text-[#6E6E73] dark:text-[#A1A1AA] mb-1">
+                      Application Message
+                    </label>
+                    <textarea
+                      rows={4}
+                      value={leaveDraft.body || ''}
+                      onChange={(e) =>
+                        setLeaveDraft({ ...leaveDraft, body: e.target.value })
+                      }
+                      className="w-full bg-[#F5F5F7] dark:bg-[#1C1C20] border border-black/[0.08] dark:border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-[#1D1D1F] dark:text-[#F5F5F7] leading-relaxed"
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-end gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setLeaveDraft(null)}
+                      className="px-4 py-2 rounded-full text-xs font-medium text-[#6E6E73] dark:text-[#A1A1AA] hover:bg-[#F5F5F7] dark:hover:bg-[#1C1C20] cursor-pointer"
+                    >
+                      Discard
+                    </button>
+                    <button
+                      type="button"
+                      disabled={submittingLeave}
+                      onClick={handleSubmitLeaveToAdmin}
+                      className="bg-[#1D1D1F] dark:bg-white hover:bg-[#333336] dark:hover:bg-[#E4E4E7] disabled:opacity-50 text-white dark:text-[#0B0B0C] font-medium text-xs px-5 py-2.5 rounded-full cursor-pointer transition-colors"
+                    >
+                      {submittingLeave ? 'Sending...' : 'Send to Admin'}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </form>
 
             {/* Submitted Requests List */}
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
-                  My Applications
+                  My Requests
                 </h3>
                 <button
                   type="button"
                   onClick={loadMyLeaves}
-                  className="text-xs font-medium text-emerald-700 dark:text-emerald-400 cursor-pointer"
+                  className="text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
                 >
                   Refresh
                 </button>
@@ -854,51 +942,39 @@ export default function EmployeeMobileApp({ user, onLogout }) {
 
               {loadingLeaves ? (
                 <div className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4 text-xs text-[#6E6E73] dark:text-[#A1A1AA]">
-                  Loading applications...
+                  Loading requests...
                 </div>
               ) : myLeaves.length === 0 ? (
                 <div className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4 text-xs text-[#6E6E73] dark:text-[#A1A1AA]">
-                  Abhi tak koi leave ya regularization application nahi bheji gayi hai.
+                  No leave or regularization requests submitted yet.
                 </div>
               ) : (
                 <div className="space-y-2.5">
-                  {myLeaves.map((item) => {
-                    const statusColors =
-                      item.status === 'APPROVED'
-                        ? 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400 border-emerald-200/80 dark:border-emerald-700/40'
-                        : item.status === 'REJECTED'
-                        ? 'bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-400 border-rose-200/80 dark:border-rose-700/40'
-                        : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200/80 dark:border-amber-700/40';
-
-                    return (
-                      <div
-                        key={item.id}
-                        className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4 space-y-1.5 shadow-2xs"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-mono text-[#6E6E73] dark:text-[#A1A1AA]">
-                            {item.request_type} · {String(item.from_date).slice(0, 10)}
-                          </span>
-                          <span
-                            className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full border ${statusColors}`}
-                          >
-                            {item.status}
-                          </span>
+                  {myLeaves.map((item) => (
+                    <div
+                      key={item.id}
+                      className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4 flex items-start justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs sm:text-sm font-medium text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
+                          {item.subject || item.request_type || 'Request'}
                         </div>
-                        <div className="text-xs sm:text-sm font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
-                          {item.subject}
+                        <div className="text-[11px] font-mono text-[#6E6E73] dark:text-[#A1A1AA] mt-0.5">
+                          {item.request_type} · {String(item.from_date || '').slice(0, 10)}
+                          {item.to_date && item.to_date !== item.from_date
+                            ? ` to ${String(item.to_date).slice(0, 10)}`
+                            : ''}
                         </div>
-                        <p className="text-xs text-[#6E6E73] dark:text-[#A1A1AA] line-clamp-2 whitespace-pre-line">
-                          {item.body}
-                        </p>
-                        {item.admin_remark && (
-                          <div className="text-[11px] text-[#424245] dark:text-[#D4D4D8] bg-[#F5F5F7] dark:bg-[#1C1C20] rounded-lg px-2.5 py-1.5 mt-1">
-                            Admin Remark: {item.admin_remark}
-                          </div>
-                        )}
                       </div>
-                    );
-                  })}
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium border shrink-0 capitalize ${statusBadgeStyle(
+                          item.status
+                        )}`}
+                      >
+                        {item.status || 'Pending'}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
@@ -909,43 +985,40 @@ export default function EmployeeMobileApp({ user, onLogout }) {
         {activeTab === 'history' && (
           <div className="space-y-4">
             <div className="border-b border-black/[0.06] dark:border-white/[0.08] pb-3">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                Ledger
-              </div>
-              <h2 className="text-xl font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] mt-0.5">
+              <h2 className="text-xl font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
                 Attendance History
               </h2>
+              <p className="text-xs text-[#6E6E73] dark:text-[#A1A1AA] mt-0.5">
+                Your recent check-in logs and distance verification.
+              </p>
             </div>
 
-            {records.length === 0 ? (
-              <div className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-6 text-xs sm:text-sm text-[#6E6E73] dark:text-[#A1A1AA]">
-                Abhi koi attendance record nahi hai.
+            {loading ? (
+              <div className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4 text-xs text-[#6E6E73] dark:text-[#A1A1AA]">
+                Loading history...
+              </div>
+            ) : records.length === 0 ? (
+              <div className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4 text-xs text-[#6E6E73] dark:text-[#A1A1AA]">
+                No attendance records found yet.
               </div>
             ) : (
-              <div className="space-y-3">
-                {records.map((r) => (
+              <div className="space-y-2.5">
+                {records.map((rec) => (
                   <div
-                    key={r.id}
-                    className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4 shadow-2xs flex items-center justify-between gap-3 transition-all hover:border-black/[0.14] dark:hover:border-white/[0.16]"
+                    key={rec.id}
+                    className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4 flex items-center justify-between gap-3"
                   >
-                    <div className="min-w-0">
-                      <div className="font-mono font-semibold text-xs sm:text-sm text-[#1D1D1F] dark:text-[#F5F5F7]">
-                        {String(r.attendance_date).slice(0, 10)}
+                    <div>
+                      <div className="text-xs sm:text-sm font-medium text-[#1D1D1F] dark:text-[#F5F5F7]">
+                        {String(rec.attendance_date).slice(0, 10)}
                       </div>
-                      <div className="text-xs text-[#6E6E73] dark:text-[#A1A1AA] mt-0.5 truncate">
-                        {formatTime12(r.check_in_time)} · {r.distance_meters}m · Ref: {r.ref_code}
+                      <div className="text-[11px] font-mono text-[#6E6E73] dark:text-[#A1A1AA] mt-0.5">
+                        {formatTime12(rec.check_in_time)} · {rec.distance_meters}m from campus
                       </div>
-                      <span className="inline-block mt-2 bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-700/40 text-[11px] font-medium px-2.5 py-0.5 rounded-full">
-                        {r.status}
-                      </span>
                     </div>
-                    {r.selfie_url && (
-                      <img
-                        src={r.selfie_url}
-                        alt="Selfie"
-                        className="w-14 h-14 shrink-0 object-cover rounded-xl border border-black/[0.08] dark:border-white/[0.1]"
-                      />
-                    )}
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 capitalize">
+                      {rec.status || 'Present'}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -954,43 +1027,30 @@ export default function EmployeeMobileApp({ user, onLogout }) {
         )}
 
         {/* PROFILE TAB */}
-        {activeTab === 'profile' && (
-          <EmployeeProfile
-            user={user}
-            records={records}
-            onLogout={onLogout}
-            onBackHome={() => setActiveTab('home')}
-          />
-        )}
+        {activeTab === 'profile' && <EmployeeProfile user={user} onLogout={onLogout} />}
       </main>
 
-      {/* Apple Frosted Bottom Navigation (Home | History | Leave | Profile) */}
-      <nav className="fixed bottom-0 left-0 right-0 z-30 bg-white/85 dark:bg-[#141416]/85 backdrop-blur-xl border-t border-black/[0.07] dark:border-white/[0.08]">
-        <div className="max-w-md mx-auto grid grid-cols-4 px-2 py-1.5 gap-1">
-          {[
-            { id: 'home', label: 'Home', Icon: HomeIcon },
-            { id: 'history', label: 'History', Icon: HistoryIcon },
-            { id: 'leave', label: 'Requests', Icon: SparkleIcon },
-            { id: 'profile', label: 'Profile', Icon: ProfileIcon },
-          ].map(({ id, label, Icon }) => {
-            const active = activeTab === id || (id === 'home' && activeTab === 'mark');
+      {/* Mobile Bottom Navigation */}
+      <nav
+        aria-label="Mobile navigation"
+        className="md:hidden fixed bottom-0 inset-x-0 z-20 bg-[#FAFAFA]/90 dark:bg-[#0B0B0C]/90 backdrop-blur-xl border-t border-black/[0.07] dark:border-white/[0.08] px-2 py-1.5"
+      >
+        <div className="max-w-md mx-auto grid grid-cols-4 gap-1">
+          {NAV_ITEMS.map(({ id, label, Icon }) => {
+            const isActive = activeTab === id || (id === 'home' && activeTab === 'mark');
             return (
               <button
                 key={id}
                 type="button"
                 onClick={() => setActiveTab(id)}
-                className={`py-2 rounded-full flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-all duration-200 ${
-                  active
-                    ? 'text-[#1D1D1F] dark:text-[#F5F5F7] font-semibold bg-[#F5F5F7] dark:bg-[#1C1C20]'
-                    : 'text-[#6E6E73] dark:text-[#A1A1AA] hover:text-[#1D1D1F] dark:hover:text-white font-medium'
+                className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-medium cursor-pointer transition-colors ${
+                  isActive
+                    ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-500/10'
+                    : 'text-[#6E6E73] dark:text-[#A1A1AA]'
                 }`}
               >
-                <Icon
-                  className={`w-4 h-4 ${
-                    active ? 'text-emerald-700 dark:text-emerald-400' : 'text-[#6E6E73] dark:text-[#A1A1AA]'
-                  }`}
-                />
-                <span className="text-[11px]">{label}</span>
+                <Icon className="w-4 h-4 mb-0.5" />
+                <span>{label}</span>
               </button>
             );
           })}
