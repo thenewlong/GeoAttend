@@ -1,25 +1,39 @@
-// routes/leaves.js
+// server/src/routes/leaves.routes.js
 import express from 'express';
 import { pool, ensureLeaveTable } from '../db.js';
 import { requireAuth, requireAdmin } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// Ensure table exists once on first request
+const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+const ALLOWED_STATUSES = ['PENDING', 'APPROVED', 'REJECTED'];
+const ALLOWED_DECISIONS = ['APPROVED', 'REJECTED'];
+
 let tableReady = false;
-router.use(async (req, res, next) => {
-  if (!tableReady) {
-    try {
+let tableInitPromise = null;
+
+async function initLeavesTableOnce() {
+  if (tableReady) return;
+  if (!tableInitPromise) {
+    tableInitPromise = (async () => {
       await ensureLeaveTable();
       tableReady = true;
-    } catch (err) {
-      console.error('Table init error:', err);
-    }
+    })().finally(() => {
+      tableInitPromise = null;
+    });
   }
-  next();
-});
+  await tableInitPromise;
+}
 
-const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+router.use(async (req, res, next) => {
+  try {
+    await initLeavesTableOnce();
+    return next();
+  } catch (err) {
+    console.error('Leave table initialization failed:', err);
+    return res.status(500).json({ error: 'Database table initialization failed' });
+  }
+});
 
 /**
  * POST /api/leaves/submit
@@ -34,22 +48,26 @@ router.post('/submit', requireAuth, async (req, res) => {
       from_date,
       to_date,
       raw_keywords,
-    } = req.body;
+    } = req.body || {};
 
-    const employeeId = String(req.user.employee_id || req.user.id || '').trim();
-    const employeeName = String(req.user.name || 'Employee').trim();
+    const employeeId = String(req.user?.employee_id || req.user?.id || '').trim();
+    const employeeName = String(req.user?.name || 'Employee').trim();
 
     if (!employeeId) {
       return res.status(400).json({ error: 'Employee ID missing in session' });
     }
 
-    if (!subject?.trim() || !body?.trim()) {
+    if (!String(subject || '').trim() || !String(body || '').trim()) {
       return res.status(400).json({ error: 'Subject and application body are required' });
     }
 
     const today = new Date().toISOString().slice(0, 10);
-    const startDate = DATE_REGEX.test(String(from_date || '')) ? from_date : today;
-    const endDate = DATE_REGEX.test(String(to_date || '')) ? to_date : startDate;
+    const startDate = DATE_REGEX.test(String(from_date || '').trim())
+      ? String(from_date).trim()
+      : today;
+    const endDate = DATE_REGEX.test(String(to_date || '').trim())
+      ? String(to_date).trim()
+      : startDate;
 
     if (endDate < startDate) {
       return res.status(400).json({ error: 'to_date cannot be earlier than from_date' });
@@ -75,8 +93,8 @@ router.post('/submit', requireAuth, async (req, res) => {
       employeeId,
       employeeName,
       String(request_type || 'Leave / Regularization').trim().slice(0, 60),
-      subject.trim().slice(0, 255),
-      body.trim(),
+      String(subject).trim().slice(0, 255),
+      String(body).trim(),
       startDate,
       endDate,
       raw_keywords ? String(raw_keywords).trim().slice(0, 500) : null,
@@ -101,19 +119,22 @@ router.post('/submit', requireAuth, async (req, res) => {
  */
 router.get('/', requireAuth, async (req, res) => {
   try {
-    const isAdmin = req.user.role === 'admin';
-    const statusFilter = String(req.query.status || '').toUpperCase();
-    const validStatuses = ['PENDING', 'APPROVED', 'REJECTED'];
+    const isAdmin = String(req.user?.role || '').toLowerCase() === 'admin';
+    const statusFilter = String(req.query.status || '').trim().toUpperCase();
 
     const conditions = [];
     const params = [];
 
     if (!isAdmin) {
-      params.push(String(req.user.employee_id || req.user.id));
+      const employeeId = String(req.user?.employee_id || req.user?.id || '').trim();
+      if (!employeeId) {
+        return res.status(400).json({ error: 'Employee ID missing in session' });
+      }
+      params.push(employeeId);
       conditions.push(`employee_id = $${params.length}`);
     }
 
-    if (validStatuses.includes(statusFilter)) {
+    if (ALLOWED_STATUSES.includes(statusFilter)) {
       params.push(statusFilter);
       conditions.push(`status = $${params.length}`);
     }
@@ -146,19 +167,20 @@ router.patch('/:id/decision', requireAuth, requireAdmin, async (req, res) => {
       return res.status(400).json({ error: 'Invalid request ID' });
     }
 
-    const decision = String(req.body.decision || req.body.status || '').toUpperCase();
-    if (!['APPROVED', 'REJECTED'].includes(decision)) {
+    const bodyData = req.body || {};
+    const decision = String(bodyData.decision || bodyData.status || '').trim().toUpperCase();
+    if (!ALLOWED_DECISIONS.includes(decision)) {
       return res.status(400).json({
         error: "Invalid decision. Use 'APPROVED' or 'REJECTED'.",
       });
     }
 
     const remark =
-      req.body.admin_remark !== undefined && req.body.admin_remark !== null
-        ? String(req.body.admin_remark).trim().slice(0, 500)
+      bodyData.admin_remark !== undefined && bodyData.admin_remark !== null
+        ? String(bodyData.admin_remark).trim().slice(0, 500)
         : null;
 
-    const reviewerName = String(req.user.name || req.user.email || 'Admin').trim();
+    const reviewerName = String(req.user?.name || req.user?.email || 'Admin').trim();
 
     const updateQuery = `
       UPDATE leave_requests
