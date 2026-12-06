@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import brandLogo from '../assets/logo.jpeg';
 import localDemoVideo from '../assets/video/geo.mp4';
-import heroEmployeeImg from '../assets/h.png';
+import heroEmployeeImg from '../assets/girl.png';
 
 const LOCAL_DEMO_VIDEO = localDemoVideo;
 
