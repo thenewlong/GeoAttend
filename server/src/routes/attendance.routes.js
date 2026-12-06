@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { pool } from '../config/db.js';
+import { pool } from '../db.js';
 import { requireAuth } from '../middleware/auth.js';
 import { haversineMeters, isWithinTimeWindow } from '../services/geo.service.js';
 import { uploadSelfieToImgBB } from '../services/imgbb.service.js';
