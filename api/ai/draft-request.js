@@ -13,6 +13,41 @@ function parseBody(body) {
   return typeof body === 'object' ? body : {};
 }
 
+async function requestGroqDraft(apiKey, model, systemPrompt, userPrompt) {
+  return fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model,
+      temperature: 0.3,
+      response_format: { type: 'json_object' },
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt },
+      ],
+    }),
+  });
+}
+
+function parseModelJson(rawContent) {
+  const text = String(rawContent || '').trim();
+  if (!text) return {};
+  try {
+    return JSON.parse(text);
+  } catch {
+    const cleaned = text.replace(/```json|```/gi, '').trim();
+    const start = cleaned.indexOf('{');
+    const end = cleaned.lastIndexOf('}');
+    if (start !== -1 && end !== -1 && end > start) {
+      return JSON.parse(cleaned.slice(start, end + 1));
+    }
+    throw new Error('Invalid JSON returned by AI model');
+  }
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -35,7 +70,8 @@ export default async function handler(req, res) {
         .json({ error: 'Please select a tag or enter short keywords.' });
     }
 
-    if (!process.env.GROQ_API_KEY) {
+    const apiKey = String(process.env.GROQ_API_KEY || '').trim();
+    if (!apiKey) {
       return res
         .status(500)
         .json({ error: 'GROQ_API_KEY is missing in environment variables.' });
@@ -61,45 +97,42 @@ Employee ID: ${employeeId || 'N/A'}
 Selected Quick Tag: ${quickTag || 'None'}
 Short Keywords: ${keywords || 'None'}`;
 
-    const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
-      },
-      body: JSON.stringify({
-        model: 'llama-3.3-70b-versatile',
-        temperature: 0.3,
-        response_format: { type: 'json_object' },
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt },
-        ],
-      }),
-    });
+    let groqRes = await requestGroqDraft(
+      apiKey,
+      'llama-3.3-70b-versatile',
+      systemPrompt,
+      userPrompt
+    );
+
+    if (!groqRes.ok) {
+      groqRes = await requestGroqDraft(
+        apiKey,
+        'llama-3.1-8b-instant',
+        systemPrompt,
+        userPrompt
+      );
+    }
 
     if (!groqRes.ok) {
       const errText = await groqRes.text();
-      return res.status(502).json({ error: 'AI service error', details: errText });
+      console.error('Groq AI error:', groqRes.status, errText);
+      return res.status(502).json({
+        error: `AI service error (${groqRes.status})`,
+        details: errText.slice(0, 400),
+      });
     }
 
     const data = await groqRes.json();
     const rawContent = data?.choices?.[0]?.message?.content || '{}';
-
-    let parsedDraft = {};
-    try {
-      parsedDraft = JSON.parse(rawContent);
-    } catch {
-      const cleaned = rawContent.replace(/```json|```/gi, '').trim();
-      parsedDraft = JSON.parse(cleaned);
-    }
+    const parsedDraft = parseModelJson(rawContent);
 
     const fromDate = DATE_REGEX.test(String(parsedDraft.from_date || '').trim())
       ? String(parsedDraft.from_date).trim()
       : today;
-    const toDate = DATE_REGEX.test(String(parsedDraft.to_date || '').trim())
+    const rawToDate = DATE_REGEX.test(String(parsedDraft.to_date || '').trim())
       ? String(parsedDraft.to_date).trim()
       : fromDate;
+    const toDate = rawToDate < fromDate ? fromDate : rawToDate;
 
     const draft = {
       request_type: String(
@@ -115,7 +148,7 @@ Short Keywords: ${keywords || 'None'}`;
           } on ${fromDate}.\n\nRegards,\n${employeeName} (${employeeId})`
       ).trim(),
       from_date: fromDate,
-      to_date: toDate < fromDate ? fromDate : toDate,
+      to_date: toDate,
     };
 
     return res.status(200).json({ draft });
