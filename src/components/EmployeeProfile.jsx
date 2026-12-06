@@ -1,21 +1,11 @@
-import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 
 const PROFILE_TABS = [
   { id: 'overview', label: 'Overview' },
   { id: 'attendance', label: 'Attendance' },
-  { id: 'leaves', label: 'AI Leave' },
   { id: 'activity', label: 'Activity' },
   { id: 'notifications', label: 'Alerts' },
   { id: 'profile', label: 'Profile' },
-];
-
-const QUICK_TAGS = [
-  'Late Check-In',
-  'Sick Leave',
-  'Casual Leave',
-  'Work From Home',
-  'Missed Check-Out',
-  'Half Day',
 ];
 
 function formatMonthLabel(ymKey) {
@@ -33,15 +23,6 @@ function formatTime12(hhmm) {
   const ampm = h >= 12 ? 'PM' : 'AM';
   const hour12 = h % 12 || 12;
   return `${String(hour12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${ampm}`;
-}
-
-function getAuthToken() {
-  return (
-    localStorage.getItem('token') ||
-    localStorage.getItem('worksyhq_token') ||
-    localStorage.getItem('authToken') ||
-    ''
-  );
 }
 
 function ArrowLeftIcon({ className = 'w-3.5 h-3.5' }) {
@@ -84,7 +65,6 @@ export default function EmployeeProfile({
   user,
   records = [],
   notifications = [],
-  apiBaseUrl = '',
   onLogout,
   onBackHome,
   onOpenAttendance,
@@ -95,193 +75,15 @@ export default function EmployeeProfile({
   const [tabTick, setTabTick] = useState(0);
   const [copiedId, setCopiedId] = useState(false);
 
-  // AI Leave & Regularization states
-  const todayStr = new Date().toISOString().slice(0, 10);
-  const [selectedTag, setSelectedTag] = useState('');
-  const [keywords, setKeywords] = useState('');
-  const [requestType, setRequestType] = useState('Leave / Regularization');
-  const [fromDate, setFromDate] = useState(todayStr);
-  const [toDate, setToDate] = useState(todayStr);
-  const [draftSubject, setDraftSubject] = useState('');
-  const [draftBody, setDraftBody] = useState('');
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [aiError, setAiError] = useState('');
-  const [aiNotice, setAiNotice] = useState('');
-  const [leaveRequests, setLeaveRequests] = useState([]);
-  const [loadingLeaves, setLoadingLeaves] = useState(false);
-
   const initial = (user?.name || 'U')[0].toUpperCase();
   const isStudent = String(user?.role || '').toLowerCase() === 'student';
   const memberLabel = isStudent ? 'Student' : 'Employee';
+  const todayStr = new Date().toISOString().slice(0, 10);
   const memberId = user?.employee_id || user?.id || 'ID-01';
-  const baseUrl = String(apiBaseUrl || '').replace(/\/+$/, '');
 
   useEffect(() => {
     setTabTick((t) => t + 1);
   }, [activeTab]);
-
-  const fetchMyLeaves = useCallback(async () => {
-    const token = getAuthToken();
-    if (!token) return;
-    setLoadingLeaves(true);
-    try {
-      const res = await fetch(`${baseUrl}/api/leaves`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      if (!res.ok) return;
-      const data = await res.json();
-      if (Array.isArray(data.requests)) {
-        setLeaveRequests(data.requests);
-      }
-    } catch (err) {
-      console.error('Failed to fetch leave requests:', err);
-    } finally {
-      setLoadingLeaves(false);
-    }
-  }, [baseUrl]);
-
-  useEffect(() => {
-    if (activeTab === 'leaves' || activeTab === 'overview') {
-      fetchMyLeaves();
-    }
-  }, [activeTab, fetchMyLeaves]);
-
-  const handleToggleTag = (tag) => {
-    setAiError('');
-    setAiNotice('');
-    setSelectedTag((prev) => (prev === tag ? '' : tag));
-    if (tag === 'Late Check-In' || tag === 'Missed Check-Out') {
-      setRequestType('Attendance Regularization');
-    } else if (tag === 'Work From Home') {
-      setRequestType('Work From Home');
-    } else {
-      setRequestType('Leave Application');
-    }
-  };
-
-  const handleWriteWithAI = async () => {
-    setAiError('');
-    setAiNotice('');
-
-    const cleanTag = String(selectedTag || '').trim();
-    const cleanKeywords = String(keywords || '').trim();
-
-    if (!cleanTag && !cleanKeywords) {
-      setAiError('Please select a tag or enter short keywords.');
-      return;
-    }
-
-    setIsGenerating(true);
-    try {
-      const token = getAuthToken();
-      const payload = {
-        tag: cleanTag || undefined,
-        keywords: cleanKeywords || cleanTag,
-        request_type: requestType,
-        from_date: fromDate || todayStr,
-        to_date: toDate || fromDate || todayStr,
-        employee_name: user?.name || memberLabel,
-        department: user?.dept || 'General',
-      };
-
-      const res = await fetch(`${baseUrl}/api/ai/draft-leave`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setAiError(data.error || 'Failed to generate AI draft.');
-        return;
-      }
-
-      const generatedSubject =
-        data.subject ||
-        data.draft?.subject ||
-        `${cleanTag || requestType} (${fromDate}${
-          toDate && toDate !== fromDate ? ` to ${toDate}` : ''
-        })`;
-      const generatedBody =
-        data.body ||
-        data.draft?.body ||
-        `Respected Admin,\n\nI am writing to request ${
-          cleanTag || requestType.toLowerCase()
-        } from ${fromDate} to ${toDate || fromDate}${
-          cleanKeywords ? ` regarding: ${cleanKeywords}` : ''
-        }.\n\nRegards,\n${user?.name || memberLabel}`;
-
-      setDraftSubject(generatedSubject);
-      setDraftBody(generatedBody);
-      setAiNotice('AI draft ready. Review or edit before sending to Admin.');
-    } catch (err) {
-      console.error('Write AI error:', err);
-      setAiError('Network error while generating AI draft.');
-    } finally {
-      setIsGenerating(false);
-    }
-  };
-
-  const handleSubmitApplication = async (e) => {
-    e.preventDefault();
-    setAiError('');
-    setAiNotice('');
-
-    if (!draftSubject.trim() || !draftBody.trim()) {
-      setAiError('Subject and application body are required before submitting.');
-      return;
-    }
-
-    const token = getAuthToken();
-    if (!token) {
-      setAiError('Session token missing. Please log in again.');
-      return;
-    }
-
-    setIsSubmitting(true);
-    try {
-      const res = await fetch(`${baseUrl}/api/leaves/submit`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          request_type: selectedTag ? `${requestType} · ${selectedTag}` : requestType,
-          subject: draftSubject.trim(),
-          body: draftBody.trim(),
-          from_date: fromDate || todayStr,
-          to_date: toDate || fromDate || todayStr,
-          raw_keywords:
-            [selectedTag, keywords.trim()].filter(Boolean).join(' | ') || null,
-        }),
-      });
-
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setAiError(data.error || 'Failed to submit application.');
-        return;
-      }
-
-      setAiNotice('Application sent to Admin successfully.');
-      setKeywords('');
-      setSelectedTag('');
-      setDraftSubject('');
-      setDraftBody('');
-      await fetchMyLeaves();
-    } catch (err) {
-      console.error('Submit application error:', err);
-      setAiError('Network error while submitting application.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
 
   const sortedRecords = useMemo(() => {
     return [...records].sort((a, b) => {
@@ -328,7 +130,7 @@ export default function EmployeeProfile({
       items.push({
         id: `pending-${todayStr}`,
         title: `Check-In Pending (${todayStr})`,
-        detail: 'Mark attendance within the WorksyHQ geofence and time window.',
+        detail: 'Mark attendance within the NIELIT Agartala geofence and time window.',
         tone: 'warning',
       });
     }
@@ -444,7 +246,7 @@ export default function EmployeeProfile({
 
   return (
     <div className="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5 bg-[#FAFAFA] text-[#1D1D1F] antialiased selection:bg-[#1D1D1F] selection:text-white">
-      {/* Header + Clean Pill Tabs */}
+      {/* Header + Clean Pill Tabs (No Menu Button) */}
       <div className="space-y-3.5 border-b border-black/[0.06] pb-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -453,7 +255,7 @@ export default function EmployeeProfile({
             </div>
             <div className="min-w-0">
               <div className="text-[10px] font-mono uppercase tracking-widest text-emerald-700 font-semibold truncate">
-                {memberLabel} · WorksyHQ
+                {memberLabel} · NIELIT Agartala
               </div>
               <h2 className="text-lg sm:text-2xl font-semibold tracking-[-0.025em] text-[#1D1D1F] truncate">
                 {user?.name || memberLabel}
@@ -498,12 +300,12 @@ export default function EmployeeProfile({
         </div>
       </div>
 
-      {/* Tab Body */}
+      {/* Tab Body with Smooth Transition Key */}
       <div
         key={`${activeTab}-${tabTick}`}
         className="transition-all duration-300 ease-out animate-[fadeIn_0.25s_ease-out]"
       >
-        {/* 1. OVERVIEW */}
+        {/* 1. OVERVIEW (Clean & Focused — No Clutter) */}
         {activeTab === 'overview' && (
           <div className="space-y-4">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -518,10 +320,10 @@ export default function EmployeeProfile({
 
               <div className="bg-white/95 border border-black/[0.06] rounded-2xl p-4 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.04)] hover:-translate-y-0.5 transition-all">
                 <div className="text-[10px] font-mono uppercase tracking-wider text-[#86868B]">
-                  Leave Requests
+                  Active Months
                 </div>
                 <div className="text-2xl sm:text-3xl font-bold tracking-tight text-emerald-700 tabular-nums mt-1">
-                  {leaveRequests.length}
+                  {monthlyStats.length}
                 </div>
               </div>
 
@@ -549,6 +351,7 @@ export default function EmployeeProfile({
               </div>
             </div>
 
+            {/* Single Compact Action Strip */}
             <div className="bg-white/95 border border-black/[0.07] rounded-2xl p-4 sm:p-5 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.04)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-0.5">
                 <div className="text-xs sm:text-sm font-semibold text-[#1D1D1F]">
@@ -556,20 +359,20 @@ export default function EmployeeProfile({
                     ? `Checked in at ${formatTime12(todayRecord.check_in_time)} · Ref ${
                         todayRecord.ref_code || '-'
                       }`
-                    : 'Ready for today’s check-in or AI leave/regularization request'}
+                    : 'Ready for today’s campus check-in'}
                 </div>
                 <div className="text-[11px] text-[#6E6E73]">
-                  Draft formal leave or regularization applications with AI and send directly to Admin.
+                  Switch tabs above to inspect monthly logs, activity, or account details.
                 </div>
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
-                  onClick={() => setActiveTab('leaves')}
+                  onClick={() => setActiveTab('attendance')}
                   className="bg-[#F5F5F7] hover:bg-black/[0.06] text-[#1D1D1F] text-xs font-medium px-3.5 py-2 rounded-full transition-colors cursor-pointer"
                 >
-                  AI Leave
+                  Logs
                 </button>
                 {typeof onOpenAttendance === 'function' && !todayRecord && (
                   <button
@@ -586,7 +389,7 @@ export default function EmployeeProfile({
           </div>
         )}
 
-        {/* 2. ATTENDANCE */}
+        {/* 2. ATTENDANCE (MONTH FILTER + LOGS) */}
         {activeTab === 'attendance' && (
           <div className="space-y-4">
             <div className="bg-white/95 border border-black/[0.07] rounded-2xl p-4 sm:p-5 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.04)] space-y-3.5">
@@ -679,227 +482,7 @@ export default function EmployeeProfile({
           </div>
         )}
 
-        {/* 3. AI LEAVE & REGULARIZATION ASSISTANT */}
-        {activeTab === 'leaves' && (
-          <div className="space-y-4">
-            <form
-              onSubmit={handleSubmitApplication}
-              className="bg-white/95 border border-black/[0.07] rounded-2xl p-4 sm:p-5 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.04)] space-y-4"
-            >
-              <div className="flex items-center justify-between gap-2 border-b border-black/[0.05] pb-3">
-                <div>
-                  <h3 className="text-xs sm:text-sm font-semibold text-[#1D1D1F]">
-                    AI Leave & Regularization Drafter
-                  </h3>
-                  <p className="text-[11px] text-[#6E6E73]">
-                    Pick a quick tag or enter short keywords, generate a formal draft, and send to Admin.
-                  </p>
-                </div>
-                <span className="text-[10px] font-mono uppercase px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  AI Ready
-                </span>
-              </div>
-
-              {/* Quick Tags */}
-              <div className="space-y-1.5">
-                <label className="block text-[11px] font-mono uppercase tracking-wider text-[#6E6E73]">
-                  Quick Tags
-                </label>
-                <div className="flex flex-wrap gap-1.5">
-                  {QUICK_TAGS.map((tag) => {
-                    const active = selectedTag === tag;
-                    return (
-                      <button
-                        key={tag}
-                        type="button"
-                        onClick={() => handleToggleTag(tag)}
-                        className={`px-3 py-1 rounded-full text-xs font-medium transition-all cursor-pointer ${
-                          active
-                            ? 'bg-[#1D1D1F] text-white'
-                            : 'bg-[#F5F5F7] text-[#424245] hover:bg-black/[0.06] border border-black/[0.06]'
-                        }`}
-                      >
-                        {tag}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Date Range & Type */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-[11px] text-[#6E6E73] mb-1">Request Type</label>
-                  <input
-                    type="text"
-                    value={requestType}
-                    onChange={(e) => setRequestType(e.target.value)}
-                    className="w-full bg-[#FAFAFA] border border-black/[0.1] rounded-xl px-3 py-2 text-xs text-[#1D1D1F]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] text-[#6E6E73] mb-1">From Date</label>
-                  <input
-                    type="date"
-                    value={fromDate}
-                    onChange={(e) => setFromDate(e.target.value)}
-                    className="w-full bg-[#FAFAFA] border border-black/[0.1] rounded-xl px-3 py-2 text-xs text-[#1D1D1F]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] text-[#6E6E73] mb-1">To Date</label>
-                  <input
-                    type="date"
-                    value={toDate}
-                    onChange={(e) => setToDate(e.target.value)}
-                    className="w-full bg-[#FAFAFA] border border-black/[0.1] rounded-xl px-3 py-2 text-xs text-[#1D1D1F]"
-                  />
-                </div>
-              </div>
-
-              {/* Short Keywords + Write AI Button */}
-              <div className="space-y-2">
-                <label className="block text-[11px] text-[#6E6E73]">
-                  Short Keywords / Reason (e.g. &quot;fever today&quot;, &quot;traffic delay&quot;, &quot;kal nahi aaunga&quot;)
-                </label>
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <input
-                    type="text"
-                    value={keywords}
-                    onChange={(e) => {
-                      setKeywords(e.target.value);
-                      if (aiError) setAiError('');
-                    }}
-                    placeholder="Enter short keywords or select a tag..."
-                    className="flex-1 bg-[#FAFAFA] border border-black/[0.1] rounded-xl px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#1D1D1F]"
-                  />
-                  <button
-                    type="button"
-                    disabled={isGenerating}
-                    onClick={handleWriteWithAI}
-                    className="shrink-0 bg-[#1D1D1F] hover:bg-black/85 disabled:opacity-60 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all cursor-pointer"
-                  >
-                    {isGenerating ? 'Writing...' : 'Write AI'}
-                  </button>
-                </div>
-              </div>
-
-              {/* Editable Draft Subject & Body */}
-              <div className="space-y-2.5 pt-1">
-                <div>
-                  <label className="block text-[11px] text-[#6E6E73] mb-1">Subject</label>
-                  <input
-                    type="text"
-                    value={draftSubject}
-                    onChange={(e) => setDraftSubject(e.target.value)}
-                    placeholder="Application subject will appear here..."
-                    className="w-full bg-white border border-black/[0.12] rounded-xl px-3 py-2 text-xs text-[#1D1D1F]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] text-[#6E6E73] mb-1">Application Body</label>
-                  <textarea
-                    rows={5}
-                    value={draftBody}
-                    onChange={(e) => setDraftBody(e.target.value)}
-                    placeholder="Formal leave or regularization application body..."
-                    className="w-full bg-white border border-black/[0.12] rounded-xl px-3 py-2 text-xs text-[#1D1D1F] leading-relaxed"
-                  />
-                </div>
-              </div>
-
-              {aiError && (
-                <div className="text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
-                  {aiError}
-                </div>
-              )}
-
-              {aiNotice && (
-                <div className="text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
-                  {aiNotice}
-                </div>
-              )}
-
-              <div className="flex justify-end">
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white border-[1.5px] border-[#1D1D1F] shadow-[2px_2px_0px_#1D1D1F] text-xs font-semibold px-4 py-2 rounded-xl transition-all cursor-pointer"
-                >
-                  {isSubmitting ? 'Sending...' : 'Send to Admin'}
-                </button>
-              </div>
-            </form>
-
-            {/* Submitted Leave / Regularization History */}
-            <div className="bg-white/95 border border-black/[0.07] rounded-2xl p-4 sm:p-5 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.04)] space-y-3">
-              <div className="flex items-center justify-between border-b border-black/[0.05] pb-3">
-                <span className="text-xs sm:text-sm font-semibold text-[#1D1D1F]">
-                  My Leave & Regularization Requests
-                </span>
-                <span className="text-[11px] font-mono text-[#6E6E73] tabular-nums">
-                  {loadingLeaves ? 'Syncing...' : `${leaveRequests.length}`}
-                </span>
-              </div>
-
-              {leaveRequests.length === 0 ? (
-                <p className="text-xs text-[#6E6E73] py-2">
-                  No leave or regularization applications submitted yet.
-                </p>
-              ) : (
-                <div className="space-y-2.5">
-                  {leaveRequests.map((reqItem) => {
-                    const statusUpper = String(reqItem.status || 'PENDING').toUpperCase();
-                    const statusStyle =
-                      statusUpper === 'APPROVED'
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                        : statusUpper === 'REJECTED'
-                        ? 'bg-rose-50 text-rose-700 border-rose-200'
-                        : 'bg-amber-50 text-amber-800 border-amber-200';
-
-                    return (
-                      <div
-                        key={reqItem.id}
-                        className="bg-[#FAFAFA] border border-black/[0.06] rounded-xl p-3.5 space-y-1.5"
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <div className="text-xs sm:text-sm font-semibold text-[#1D1D1F]">
-                              {reqItem.subject}
-                            </div>
-                            <div className="text-[11px] font-mono text-[#6E6E73]">
-                              {String(reqItem.from_date || '').slice(0, 10)} →{' '}
-                              {String(reqItem.to_date || '').slice(0, 10)} ·{' '}
-                              {reqItem.request_type || 'Request'}
-                            </div>
-                          </div>
-                          <span
-                            className={`shrink-0 text-[10px] font-semibold px-2.5 py-0.5 rounded-full border ${statusStyle}`}
-                          >
-                            {statusUpper}
-                          </span>
-                        </div>
-
-                        <p className="text-xs text-[#424245] whitespace-pre-line leading-relaxed">
-                          {reqItem.body}
-                        </p>
-
-                        {reqItem.admin_remark && (
-                          <div className="text-[11px] text-[#1D1D1F] bg-white border border-black/[0.06] rounded-lg px-2.5 py-1.5">
-                            <span className="font-semibold">Admin Remark:</span>{' '}
-                            {reqItem.admin_remark}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* 4. ACTIVITY */}
+        {/* 3. ACTIVITY */}
         {activeTab === 'activity' && (
           <div className="bg-white/95 border border-black/[0.07] rounded-2xl p-4 sm:p-5 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.04)] space-y-3">
             <div className="flex items-center justify-between border-b border-black/[0.05] pb-3">
@@ -943,7 +526,7 @@ export default function EmployeeProfile({
           </div>
         )}
 
-        {/* 5. ALERTS / NOTIFICATIONS */}
+        {/* 4. ALERTS / NOTIFICATIONS */}
         {activeTab === 'notifications' && (
           <div className="bg-white/95 border border-black/[0.07] rounded-2xl p-4 sm:p-5 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.04)] space-y-3">
             <div className="flex items-center justify-between border-b border-black/[0.05] pb-3">
@@ -994,7 +577,7 @@ export default function EmployeeProfile({
           </div>
         )}
 
-        {/* 6. PROFILE DETAILS & SIGN OUT */}
+        {/* 5. PROFILE DETAILS & SIGN OUT */}
         {activeTab === 'profile' && (
           <div className="space-y-4">
             <div className="bg-white/95 border border-black/[0.07] rounded-2xl p-5 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.04)] space-y-4">
