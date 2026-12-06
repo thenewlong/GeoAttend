@@ -1,14 +1,44 @@
 // api/ai/draft-request.js
+const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
+function parseBody(body) {
+  if (!body) return {};
+  if (typeof body === 'string') {
+    try {
+      return JSON.parse(body);
+    } catch {
+      return {};
+    }
+  }
+  return typeof body === 'object' ? body : {};
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
   try {
-    const { keywords, quickTag, employeeName, employeeId } = req.body;
+    const parsedBody = parseBody(req.body);
+    const keywords = String(parsedBody.keywords ?? parsedBody.raw_keywords ?? '').trim();
+    const quickTag = String(parsedBody.quickTag ?? parsedBody.tag ?? '').trim();
+    const employeeName = String(
+      parsedBody.employeeName ?? parsedBody.employee_name ?? 'Employee'
+    ).trim();
+    const employeeId = String(
+      parsedBody.employeeId ?? parsedBody.employee_id ?? 'N/A'
+    ).trim();
 
     if (!keywords && !quickTag) {
-      return res.status(400).json({ error: 'Please select a tag or enter short keywords.' });
+      return res
+        .status(400)
+        .json({ error: 'Please select a tag or enter short keywords.' });
+    }
+
+    if (!process.env.GROQ_API_KEY) {
+      return res
+        .status(500)
+        .json({ error: 'GROQ_API_KEY is missing in environment variables.' });
     }
 
     const today = new Date().toISOString().slice(0, 10);
@@ -54,7 +84,39 @@ Short Keywords: ${keywords || 'None'}`;
     }
 
     const data = await groqRes.json();
-    const draft = JSON.parse(data.choices[0].message.content);
+    const rawContent = data?.choices?.[0]?.message?.content || '{}';
+
+    let parsedDraft = {};
+    try {
+      parsedDraft = JSON.parse(rawContent);
+    } catch {
+      const cleaned = rawContent.replace(/```json|```/gi, '').trim();
+      parsedDraft = JSON.parse(cleaned);
+    }
+
+    const fromDate = DATE_REGEX.test(String(parsedDraft.from_date || '').trim())
+      ? String(parsedDraft.from_date).trim()
+      : today;
+    const toDate = DATE_REGEX.test(String(parsedDraft.to_date || '').trim())
+      ? String(parsedDraft.to_date).trim()
+      : fromDate;
+
+    const draft = {
+      request_type: String(
+        parsedDraft.request_type || quickTag || 'Leave / Regularization'
+      ).trim(),
+      subject: String(
+        parsedDraft.subject || `${quickTag || 'Application'} (${fromDate})`
+      ).trim(),
+      body: String(
+        parsedDraft.body ||
+          `Respected Admin,\n\nI am writing to submit a request for ${
+            quickTag || keywords
+          } on ${fromDate}.\n\nRegards,\n${employeeName} (${employeeId})`
+      ).trim(),
+      from_date: fromDate,
+      to_date: toDate < fromDate ? fromDate : toDate,
+    };
 
     return res.status(200).json({ draft });
   } catch (err) {
