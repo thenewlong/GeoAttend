@@ -34,6 +34,41 @@ function getIstNow(date = new Date()) {
   };
 }
 
+function parseRequestBody(rawBody) {
+  let payload = rawBody ?? {};
+
+  if (typeof payload === 'string') {
+    const trimmed = payload.trim();
+    if (!trimmed) return {};
+    payload = JSON.parse(trimmed);
+  }
+
+  // Handle double-encoded JSON strings ("{\"lat\":...}")
+  if (typeof payload === 'string') {
+    const trimmedInner = payload.trim();
+    payload = trimmedInner ? JSON.parse(trimmedInner) : {};
+  }
+
+  return payload && typeof payload === 'object' ? payload : {};
+}
+
+// Recent attendance list for logged-in user (prevents "Cannot GET /api/attendance")
+router.get('/', requireAuth, async (req, res, next) => {
+  try {
+    const r = await pool.query(
+      `SELECT id, ref_code, attendance_date, check_in_time, distance_meters, selfie_url, status
+       FROM attendance_records
+       WHERE employee_id = $1
+       ORDER BY attendance_date DESC, check_in_time DESC
+       LIMIT 20`,
+      [req.user.id]
+    );
+    res.json({ records: r.rows });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // Combined payload for Employee Mobile Dashboard (Home + History)
 router.get('/dashboard', requireAuth, async (req, res, next) => {
   try {
@@ -79,10 +114,23 @@ router.get('/dashboard', requireAuth, async (req, res, next) => {
 // Mark attendance (GPS + Time Window + Holiday/Weekly-Off + ImgBB Selfie + PostgreSQL)
 router.post('/', requireAuth, async (req, res, next) => {
   try {
-    const { lat, lng, accuracy = 0, selfieBase64 } = req.body;
+    let parsedBody;
+    try {
+      parsedBody = parseRequestBody(req.body);
+    } catch (parseErr) {
+      return res.status(400).json({
+        error: 'Invalid JSON request body',
+        details: parseErr?.message || 'Could not parse request payload',
+      });
+    }
+
+    const lat = Number(parsedBody.lat);
+    const lng = Number(parsedBody.lng);
+    const accuracy = Number(parsedBody.accuracy ?? 0);
+    const selfieBase64 = parsedBody.selfieBase64;
     const employeeId = req.user.id;
 
-    if (typeof lat !== 'number' || typeof lng !== 'number' || !selfieBase64) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || typeof selfieBase64 !== 'string' || !selfieBase64.trim()) {
       return res.status(400).json({ error: 'lat, lng, and selfieBase64 are required' });
     }
 
@@ -129,21 +177,36 @@ router.post('/', requireAuth, async (req, res, next) => {
 
     // 4. Geofence & GPS accuracy check
     const distance = Math.round(
-      haversineMeters(lat, lng, policy.campus_lat, policy.campus_lng)
+      haversineMeters(lat, lng, Number(policy.campus_lat), Number(policy.campus_lng))
     );
-    if (distance > policy.radius_meters) {
+    if (distance > Number(policy.radius_meters)) {
       return res.status(403).json({
         error: `Outside campus radius (${distance}m > ${policy.radius_meters}m)`,
       });
     }
-    if (accuracy && Number(accuracy) > Number(policy.max_accuracy_meters)) {
+    if (
+      policy.max_accuracy_meters &&
+      Number.isFinite(accuracy) &&
+      accuracy > 0 &&
+      accuracy > Number(policy.max_accuracy_meters)
+    ) {
       return res.status(400).json({
         error: `GPS accuracy too low (${Math.round(accuracy)}m > ${policy.max_accuracy_meters}m)`,
       });
     }
 
     // 5. Upload selfie to ImgBB via backend
-    const uploaded = await uploadSelfieToImgBB(selfieBase64, `${employeeId}-${todayStr}`);
+    let uploaded;
+    try {
+      uploaded = await uploadSelfieToImgBB(selfieBase64, `${employeeId}-${todayStr}`);
+    } catch (uploadErr) {
+      const statusCode = uploadErr?.message?.includes('IMGBB_API_KEY') ? 500 : 502;
+      return res.status(statusCode).json({
+        error: 'Internal upload error',
+        details: uploadErr?.message || 'Selfie upload to ImgBB failed',
+      });
+    }
+
     const refCode = `GA-${Date.now().toString(36).toUpperCase()}`;
 
     // 6. Save attendance record in PostgreSQL
@@ -165,9 +228,9 @@ router.post('/', requireAuth, async (req, res, next) => {
       ]
     );
 
-    res.status(201).json({ record: insRes.rows[0] });
+    return res.status(201).json({ record: insRes.rows[0] });
   } catch (err) {
-    next(err);
+    return next(err);
   }
 });
 
