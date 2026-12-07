@@ -57,6 +57,12 @@ export default function Attendance({ onSuccess }) {
   }, [clearAutoCaptureTimer]);
 
   const formatError = (err, fallback) => {
+    if (
+      !navigator.onLine ||
+      /ERR_INTERNET_DISCONNECTED|Failed to fetch|NetworkError/i.test(err?.message || '')
+    ) {
+      return 'Internet connection disconnected hai. Net check karke dobara Mark Attendance Now dabayein.';
+    }
     const detail = err?.data?.details || err?.details;
     const base = err?.data?.error || err?.message || fallback;
     return detail ? `${base} (${detail})` : base;
@@ -65,7 +71,7 @@ export default function Attendance({ onSuccess }) {
   const submitAttendanceAuto = useCallback(
     async (gpsData, selfieBase64) => {
       setStepPhase('submitting');
-      setStatusText('Uploading selfie & saving attendance...');
+      setStatusText('Saving selfie & attendance...');
 
       const data = await apiRequest('/attendance', {
         method: 'POST',
@@ -107,7 +113,7 @@ export default function Attendance({ onSuccess }) {
 
     const rawW = video.videoWidth || 480;
     const rawH = video.videoHeight || 360;
-    const maxW = 640;
+    const maxW = 480;
     const scale = rawW > maxW ? maxW / rawW : 1;
     const width = Math.round(rawW * scale);
     const height = Math.round(rawH * scale);
@@ -117,7 +123,7 @@ export default function Attendance({ onSuccess }) {
     const context = canvas.getContext('2d');
     context.drawImage(video, 0, 0, width, height);
 
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.6);
     setCapturedImage(dataUrl);
 
     if (streamRef.current) {
@@ -280,7 +286,7 @@ export default function Attendance({ onSuccess }) {
         {submittedRecord.selfie_url && (
           <img
             src={submittedRecord.selfie_url}
-            alt="Uploaded selfie"
+            alt="Saved selfie"
             className="w-28 h-24 object-cover rounded-xl mx-auto border border-slate-200 dark:border-white/[0.1]"
           />
         )}

@@ -2,7 +2,6 @@ import { Router } from 'express';
 import { pool } from '../db.js';
 import { requireAuth } from '../middleware/auth.js';
 import { haversineMeters, isWithinTimeWindow } from '../services/geo.service.js';
-import { uploadSelfieToImgBB } from '../services/imgbb.service.js';
 
 const router = Router();
 
@@ -50,6 +49,22 @@ function parseRequestBody(rawBody) {
   }
 
   return payload && typeof payload === 'object' ? payload : {};
+}
+
+function normalizeSelfieDataUrl(selfieInput) {
+  const trimmed = String(selfieInput || '').trim();
+  if (!trimmed) return '';
+
+  if (trimmed.startsWith('data:image/')) {
+    const commaIdx = trimmed.indexOf(',');
+    if (commaIdx === -1) return '';
+    const header = trimmed.slice(0, commaIdx + 1);
+    const base64Body = trimmed.slice(commaIdx + 1).replace(/\s+/g, '');
+    return base64Body ? `${header}${base64Body}` : '';
+  }
+
+  const cleanBase64 = trimmed.replace(/\s+/g, '');
+  return cleanBase64 ? `data:image/jpeg;base64,${cleanBase64}` : '';
 }
 
 // Recent attendance list for logged-in user (prevents "Cannot GET /api/attendance")
@@ -111,7 +126,7 @@ router.get('/dashboard', requireAuth, async (req, res, next) => {
   }
 });
 
-// Mark attendance (GPS + Time Window + Holiday/Weekly-Off + ImgBB Selfie + PostgreSQL)
+// Mark attendance (GPS + Time Window + Holiday/Weekly-Off + PostgreSQL Selfie Storage)
 router.post('/', requireAuth, async (req, res, next) => {
   try {
     let parsedBody;
@@ -137,6 +152,11 @@ router.post('/', requireAuth, async (req, res, next) => {
       !selfieBase64.trim()
     ) {
       return res.status(400).json({ error: 'lat, lng, and selfieBase64 are required' });
+    }
+
+    const selfieDataUrl = normalizeSelfieDataUrl(selfieBase64);
+    if (!selfieDataUrl) {
+      return res.status(400).json({ error: 'Invalid selfie image data' });
     }
 
     const polRes = await pool.query('SELECT * FROM attendance_policies WHERE id = 1');
@@ -200,32 +220,9 @@ router.post('/', requireAuth, async (req, res, next) => {
       });
     }
 
-    // 5. Upload selfie to ImgBB via backend
-    let uploaded;
-    try {
-      uploaded = await uploadSelfieToImgBB(selfieBase64, `${employeeId}-${todayStr}`);
-    } catch (uploadErr) {
-      console.error('ImgBB upload error in attendance router:', uploadErr);
-      const causeMsg = uploadErr?.cause?.message || uploadErr?.cause || '';
-      const rawMsg =
-        typeof uploadErr?.message === 'string' && uploadErr.message.trim()
-          ? uploadErr.message.trim()
-          : '';
-      const detailText =
-        rawMsg && rawMsg !== 'Internal upload error'
-          ? rawMsg
-          : String(causeMsg || 'Selfie upload to ImgBB failed');
-      const statusCode = detailText.includes('IMGBB_API_KEY') ? 500 : 502;
-
-      return res.status(statusCode).json({
-        error: 'Internal upload error',
-        details: detailText,
-      });
-    }
-
     const refCode = `GA-${Date.now().toString(36).toUpperCase()}`;
 
-    // 6. Save attendance record in PostgreSQL
+    // 5. Save attendance record + selfie directly in PostgreSQL
     const insRes = await pool.query(
       `INSERT INTO attendance_records
         (ref_code, entity_type, employee_id, attendance_date, check_in_time, user_lat, user_lng, distance_meters, selfie_url, selfie_delete_url, status)
@@ -239,8 +236,8 @@ router.post('/', requireAuth, async (req, res, next) => {
         lat,
         lng,
         distance,
-        uploaded.url,
-        uploaded.deleteUrl,
+        selfieDataUrl,
+        '',
       ]
     );
 
