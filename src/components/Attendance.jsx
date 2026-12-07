@@ -69,15 +69,12 @@ export default function Attendance({ onSuccess }) {
 
       const data = await apiRequest('/attendance', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
+        body: {
           lat: gpsData.lat,
           lng: gpsData.lng,
           accuracy: gpsData.accuracy,
           selfieBase64,
-        }),
+        },
       });
 
       setSubmittedRecord(data.record);
