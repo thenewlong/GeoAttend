@@ -1,33 +1,58 @@
 export async function uploadSelfieToImgBB(imageInput, name = 'geoattend-selfie') {
-  const apiKey = process.env.IMGBB_API_KEY;
+  const apiKey = String(process.env.IMGBB_API_KEY || '').trim();
   if (!apiKey) {
-    throw new Error('IMGBB_API_KEY is not configured on server');
+    throw new Error('IMGBB_API_KEY is missing in environment variables');
   }
 
-  // Strip "data:image/png;base64," or "data:image/jpeg;base64," if present
-  const base64Clean =
-    typeof imageInput === 'string' && imageInput.includes(',')
-      ? imageInput.split(',')[1]
-      : imageInput;
+  if (!imageInput || typeof imageInput !== 'string') {
+    throw new Error('Selfie image data is missing or invalid');
+  }
+
+  const rawBase64 = imageInput.includes(',') ? imageInput.split(',')[1] : imageInput;
+  const base64Clean = String(rawBase64 || '').trim();
+
+  if (!base64Clean) {
+    throw new Error('Base64 image data is empty');
+  }
 
   const formData = new URLSearchParams();
   formData.append('key', apiKey);
   formData.append('image', base64Clean);
-  formData.append('name', name);
+  formData.append('name', String(name || 'geoattend-selfie').trim());
 
   const response = await fetch('https://api.imgbb.com/1/upload', {
     method: 'POST',
-    body: formData,
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: formData.toString(),
   });
 
-  const payload = await response.json();
+  const rawText = await response.text();
+  let payload = null;
 
-  if (!response.ok || !payload.success) {
-    throw new Error(payload?.error?.message || 'ImgBB upload failed');
+  try {
+    payload = rawText ? JSON.parse(rawText) : null;
+  } catch {
+    payload = null;
+  }
+
+  if (!response.ok || !payload?.success) {
+    const imgbbReason =
+      payload?.error?.message ||
+      payload?.status_txt ||
+      (rawText ? rawText.slice(0, 200) : '') ||
+      `HTTP ${response.status}`;
+    throw new Error(`ImgBB upload failed: ${imgbbReason}`);
+  }
+
+  const url = payload?.data?.display_url || payload?.data?.url;
+  if (!url) {
+    throw new Error('ImgBB upload succeeded without returning image URL');
   }
 
   return {
-    url: payload.data.display_url || payload.data.url,
-    deleteUrl: payload.data.delete_url,
+    url,
+    deleteUrl: payload?.data?.delete_url || '',
   };
 }
