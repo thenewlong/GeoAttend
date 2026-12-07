@@ -130,7 +130,12 @@ router.post('/', requireAuth, async (req, res, next) => {
     const selfieBase64 = parsedBody.selfieBase64;
     const employeeId = req.user.id;
 
-    if (!Number.isFinite(lat) || !Number.isFinite(lng) || typeof selfieBase64 !== 'string' || !selfieBase64.trim()) {
+    if (
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lng) ||
+      typeof selfieBase64 !== 'string' ||
+      !selfieBase64.trim()
+    ) {
       return res.status(400).json({ error: 'lat, lng, and selfieBase64 are required' });
     }
 
@@ -200,10 +205,21 @@ router.post('/', requireAuth, async (req, res, next) => {
     try {
       uploaded = await uploadSelfieToImgBB(selfieBase64, `${employeeId}-${todayStr}`);
     } catch (uploadErr) {
-      const statusCode = uploadErr?.message?.includes('IMGBB_API_KEY') ? 500 : 502;
+      console.error('ImgBB upload error in attendance router:', uploadErr);
+      const causeMsg = uploadErr?.cause?.message || uploadErr?.cause || '';
+      const rawMsg =
+        typeof uploadErr?.message === 'string' && uploadErr.message.trim()
+          ? uploadErr.message.trim()
+          : '';
+      const detailText =
+        rawMsg && rawMsg !== 'Internal upload error'
+          ? rawMsg
+          : String(causeMsg || 'Selfie upload to ImgBB failed');
+      const statusCode = detailText.includes('IMGBB_API_KEY') ? 500 : 502;
+
       return res.status(statusCode).json({
         error: 'Internal upload error',
-        details: uploadErr?.message || 'Selfie upload to ImgBB failed',
+        details: detailText,
       });
     }
 
