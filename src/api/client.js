@@ -48,11 +48,16 @@ export async function apiRequest(path, { method = 'GET', body, auth = true } = {
   }
 
   const url = buildRequestUrl(path);
+  const serializedBody = hasBody
+    ? typeof body === 'string'
+      ? body
+      : JSON.stringify(body)
+    : undefined;
 
   const res = await fetch(url, {
     method,
     headers,
-    body: hasBody ? JSON.stringify(body) : undefined,
+    body: serializedBody,
   });
 
   const contentType = res.headers.get('content-type') || '';
@@ -70,22 +75,29 @@ export async function apiRequest(path, { method = 'GET', body, auth = true } = {
       try {
         data = JSON.parse(rawText);
       } catch {
-        throw new Error(
+        const err = new Error(
           `Invalid JSON response from ${url} (HTTP ${res.status}): ${rawText.slice(0, 140)}`
         );
+        err.status = res.status;
+        throw err;
       }
     } else {
       const snippet = rawText.replace(/\s+/g, ' ').trim().slice(0, 140);
-      throw new Error(
+      const err = new Error(
         `Expected JSON from ${url} (HTTP ${res.status}), but received HTML/text: ${snippet}`
       );
+      err.status = res.status;
+      throw err;
     }
   }
 
   if (!res.ok) {
-    throw new Error(
+    const err = new Error(
       data.error || data.message || `Request failed (${res.status}) at ${url}`
     );
+    err.status = res.status;
+    err.data = data;
+    throw err;
   }
 
   return data;

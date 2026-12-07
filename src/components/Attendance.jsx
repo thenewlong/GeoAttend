@@ -227,7 +227,7 @@ export default function Attendance({ onSuccess }) {
         setStatusText('');
         setErrorMsg('Location error: ' + error.message);
       },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
     );
   };
 
@@ -272,7 +272,10 @@ export default function Attendance({ onSuccess }) {
           <span className="font-mono font-semibold text-slate-900 dark:text-white">
             {submittedRecord.distance_meters}m
           </span>{' '}
-          · <span className="text-emerald-700 dark:text-emerald-400 font-medium">{submittedRecord.status}</span>
+          ·{' '}
+          <span className="text-emerald-700 dark:text-emerald-400 font-medium">
+            {submittedRecord.status}
+          </span>
         </p>
         {submittedRecord.selfie_url && (
           <img
