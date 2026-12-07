@@ -5,6 +5,9 @@ export function getToken() {
   return (
     localStorage.getItem('ga_token') ||
     sessionStorage.getItem('ga_token_temp') ||
+    localStorage.getItem('token') ||
+    localStorage.getItem('authToken') ||
+    localStorage.getItem('accessToken') ||
     null
   );
 }
@@ -15,6 +18,7 @@ export function setToken(token) {
     sessionStorage.removeItem('ga_token_temp');
   } else {
     localStorage.removeItem('ga_token');
+    sessionStorage.removeItem('ga_token_temp');
   }
 }
 
@@ -58,6 +62,7 @@ export async function apiRequest(path, { method = 'GET', body, auth = true } = {
     method,
     headers,
     body: serializedBody,
+    credentials: 'include',
   });
 
   const contentType = res.headers.get('content-type') || '';
