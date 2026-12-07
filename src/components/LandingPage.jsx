@@ -477,6 +477,13 @@ export default function LandingPage({ onOpenLogin }) {
             >
               Security
             </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection('connect')}
+              className="hover:text-[#1D1D1F] dark:hover:text-white transition-colors cursor-pointer"
+            >
+              Connect
+            </button>
           </nav>
 
           <div className="flex items-center gap-1.5 shrink-0">
@@ -734,6 +741,153 @@ export default function LandingPage({ onOpenLogin }) {
           </AppleCard>
         </section>
       </main>
+
+      {/* Apple-Style Footer: Brand + Quick Links + Connect & Contact */}
+      <footer
+        id="connect"
+        className="bg-[#F5F5F7]/90 dark:bg-[#111114] border-t border-black/[0.06] dark:border-white/[0.08] scroll-mt-16 transition-colors duration-300"
+      >
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
+            {/* Brand Column */}
+            <div className="lg:col-span-5 space-y-3.5">
+              <div className="flex items-center gap-3">
+                <img
+                  src={brandLogo}
+                  alt="WorksyHQ Logo"
+                  className="h-8 w-auto max-w-[140px] object-contain rounded-md"
+                />
+              </div>
+              <p className="text-xs sm:text-sm text-[#6E6E73] dark:text-[#A1A1AA] leading-relaxed max-w-sm">
+                Verified campus and office attendance with real-time GPS geofencing, live selfie
+                capture, and structured administrative oversight.
+              </p>
+              <div className="inline-flex items-center gap-2 bg-white dark:bg-[#141416] border border-black/[0.06] dark:border-white/[0.08] rounded-full px-3 py-1 text-[11px] font-mono text-[#6E6E73] dark:text-[#A1A1AA]">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
+                <span>NIELIT Agartala · Tripura</span>
+              </div>
+            </div>
+
+            {/* Quick Links */}
+            <div className="lg:col-span-3 space-y-3">
+              <h3 className="text-[11px] font-mono uppercase tracking-widest text-[#86868B] dark:text-[#71717A]">
+                Quick Links
+              </h3>
+              <ul className="space-y-2.5 text-xs sm:text-[13px] font-medium text-[#424245] dark:text-[#B4B4BC]">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection('how-it-works')}
+                    className="hover:text-[#1D1D1F] dark:hover:text-white transition-colors cursor-pointer"
+                  >
+                    How it works
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection('features')}
+                    className="hover:text-[#1D1D1F] dark:hover:text-white transition-colors cursor-pointer"
+                  >
+                    Platform features
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection('security')}
+                    className="hover:text-[#1D1D1F] dark:hover:text-white transition-colors cursor-pointer"
+                  >
+                    Privacy &amp; security
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={onOpenLogin}
+                    className="hover:text-[#1D1D1F] dark:hover:text-white transition-colors cursor-pointer"
+                  >
+                    Employee / Admin Portal
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            {/* Connect & Contact Us */}
+            <div className="lg:col-span-4 space-y-3">
+              <h3 className="text-[11px] font-mono uppercase tracking-widest text-[#86868B] dark:text-[#71717A]">
+                Connect &amp; Contact Us
+              </h3>
+              <div className="bg-white/95 dark:bg-[#141416]/95 border border-black/[0.06] dark:border-white/[0.08] rounded-2xl p-4 space-y-3 shadow-2xs">
+                <div className="space-y-1">
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-[#86868B] dark:text-[#71717A]">
+                    Support &amp; Inquiries
+                  </div>
+                  <a
+                    href="mailto:support@letsbharat.com"
+                    className="text-xs sm:text-sm font-medium text-[#1D1D1F] dark:text-[#F5F5F7] hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors break-all"
+                  >
+                    support@letsbharat.com
+                  </a>
+                </div>
+
+                <div className="space-y-1 pt-2 border-t border-black/[0.05] dark:border-white/[0.06]">
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-[#86868B] dark:text-[#71717A]">
+                    Campus Reference
+                  </div>
+                  <p className="text-xs text-[#6E6E73] dark:text-[#A1A1AA]">
+                    NIELIT Agartala, Agartala, Tripura
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={onOpenLogin}
+                    className="bg-[#1D1D1F] dark:bg-white hover:bg-[#333336] dark:hover:bg-[#E4E4E7] text-white dark:text-[#0B0B0C] text-xs font-medium px-3.5 py-1.5 rounded-full transition-colors cursor-pointer"
+                  >
+                    Sign In
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleInstallClick}
+                    className="bg-[#F5F5F7] dark:bg-[#1C1C20] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-[#1D1D1F] dark:text-[#F5F5F7] border border-black/[0.07] dark:border-white/[0.08] text-xs font-medium px-3.5 py-1.5 rounded-full transition-colors cursor-pointer"
+                  >
+                    {isInstalled ? 'Installed' : 'Install App'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Bar */}
+          <div className="mt-10 pt-6 border-t border-black/[0.06] dark:border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6E6E73] dark:text-[#A1A1AA]">
+            <p>© {new Date().getFullYear()} WorksyHQ · LetsBharat. All rights reserved.</p>
+            <div className="flex items-center gap-5">
+              <button
+                type="button"
+                onClick={() => scrollToSection('security')}
+                className="hover:text-[#1D1D1F] dark:hover:text-white transition-colors cursor-pointer"
+              >
+                Privacy
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection('how-it-works')}
+                className="hover:text-[#1D1D1F] dark:hover:text-white transition-colors cursor-pointer"
+              >
+                Guidelines
+              </button>
+              <a
+                href="mailto:support@letsbharat.com"
+                className="hover:text-[#1D1D1F] dark:hover:text-white transition-colors"
+              >
+                Contact
+              </a>
+            </div>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
