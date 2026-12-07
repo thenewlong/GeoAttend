@@ -112,13 +112,13 @@ function ProfileIcon({ className = 'w-4 h-4' }) {
   );
 }
 
-function CameraIcon({ className = 'w-4 h-4' }) {
+function CameraIcon({ className = 'w-5 h-5' }) {
   return (
     <svg
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.9"
+      strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
@@ -210,12 +210,17 @@ const QUICK_LEAVE_TAGS = [
   'Official Duty',
 ];
 
-const NAV_ITEMS = [
+const LEFT_NAV_ITEMS = [
   { id: 'home', label: 'Home', Icon: HomeIcon },
   { id: 'leave', label: 'Requests', Icon: SparkleIcon },
+];
+
+const RIGHT_NAV_ITEMS = [
   { id: 'history', label: 'History', Icon: HistoryIcon },
   { id: 'profile', label: 'Profile', Icon: ProfileIcon },
 ];
+
+const ALL_NAV_ITEMS = [...LEFT_NAV_ITEMS, ...RIGHT_NAV_ITEMS];
 
 export default function EmployeeMobileApp({ user, onLogout }) {
   const [darkMode, setDarkMode] = useState(() => {
@@ -390,11 +395,11 @@ export default function EmployeeMobileApp({ user, onLogout }) {
 
   return (
     <div
-      className={`min-h-screen bg-[#FAFAFA] dark:bg-[#0B0B0C] text-[#1D1D1F] dark:text-[#F5F5F7] antialiased selection:bg-[#1D1D1F] selection:text-white dark:selection:bg-emerald-500 dark:selection:text-slate-950 pb-28 md:pb-12 overflow-x-hidden transition-colors duration-300 ${
+      className={`min-h-screen bg-[#FAFAFA] dark:bg-[#0B0B0C] text-[#1D1D1F] dark:text-[#F5F5F7] antialiased selection:bg-[#1D1D1F] selection:text-white dark:selection:bg-emerald-500 dark:selection:text-slate-950 pb-28 overflow-x-hidden transition-colors duration-300 ${
         darkMode ? 'dark' : ''
       }`}
     >
-      {/* Top Header (Mobile + Desktop) */}
+      {/* Top Header */}
       <header className="sticky top-0 z-20 bg-[#FAFAFA]/85 dark:bg-[#0B0B0C]/85 backdrop-blur-xl border-b border-black/[0.06] dark:border-white/[0.08] px-4 sm:px-6 py-3">
         <div className="max-w-md md:max-w-3xl mx-auto flex items-center justify-between gap-4">
           <button
@@ -417,13 +422,46 @@ export default function EmployeeMobileApp({ user, onLogout }) {
             </div>
           </button>
 
-          {/* Desktop Navigation */}
+          {/* Desktop Navigation with Center Camera Trigger */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-1 bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-full p-1"
+            className="hidden md:flex items-center gap-1 bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-full px-2 py-1"
           >
-            {NAV_ITEMS.map(({ id, label, Icon }) => {
-              const isActive = activeTab === id || (id === 'home' && activeTab === 'mark');
+            {LEFT_NAV_ITEMS.map(({ id, label, Icon }) => {
+              const isActive = activeTab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setActiveTab(id)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
+                    isActive
+                      ? 'bg-[#1D1D1F] dark:bg-white text-white dark:text-[#0B0B0C]'
+                      : 'text-[#6E6E73] dark:text-[#A1A1AA] hover:text-[#1D1D1F] dark:hover:text-white'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('mark')}
+              aria-label="Mark attendance camera"
+              title="Mark Attendance"
+              className={`mx-1 w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                activeTab === 'mark'
+                  ? 'bg-emerald-700 text-white ring-2 ring-emerald-500/40'
+                  : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs'
+              }`}
+            >
+              <CameraIcon className="w-4 h-4" />
+            </button>
+
+            {RIGHT_NAV_ITEMS.map(({ id, label, Icon }) => {
+              const isActive = activeTab === id;
               return (
                 <button
                   key={id}
@@ -603,45 +641,32 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                     <span className="truncate">
                       {todayRecord
                         ? `Recorded at ${formatTime12(todayRecord.check_in_time)} · ${todayRecord.distance_meters}m`
-                        : 'Location and selfie required within campus zone'}
+                        : 'Tap the center camera icon below to check in'}
                     </span>
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Primary & Secondary Actions */}
-            <div className="space-y-2.5">
-              {!todayRecord && (
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('mark')}
-                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2.5 cursor-pointer transition-all"
-                >
-                  <CameraIcon className="w-4 h-4 text-white" />
-                  <span>Check In Now</span>
-                </button>
-              )}
+            {/* Secondary Quick Actions */}
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setActiveTab('leave')}
+                className="w-full bg-[#1D1D1F] dark:bg-white hover:bg-[#333336] dark:hover:bg-[#E4E4E7] text-white dark:text-[#0B0B0C] font-medium text-xs py-3 px-3 rounded-full flex items-center justify-center gap-1.5 cursor-pointer transition-all"
+              >
+                <SparkleIcon className="w-3.5 h-3.5 text-emerald-400 dark:text-emerald-600 shrink-0" />
+                <span>Leave &amp; Regularization</span>
+              </button>
 
-              <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('leave')}
-                  className="w-full bg-[#1D1D1F] dark:bg-white hover:bg-[#333336] dark:hover:bg-[#E4E4E7] text-white dark:text-[#0B0B0C] font-medium text-xs py-3 px-3 rounded-full flex items-center justify-center gap-1.5 cursor-pointer transition-all"
-                >
-                  <SparkleIcon className="w-3.5 h-3.5 text-emerald-400 dark:text-emerald-600 shrink-0" />
-                  <span>Leave &amp; Regularization</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('history')}
-                  className="w-full bg-white dark:bg-[#141416] hover:bg-[#F5F5F7] dark:hover:bg-[#1C1C20] text-[#1D1D1F] dark:text-[#F5F5F7] font-medium text-xs py-3 px-3 rounded-full border border-black/[0.08] dark:border-white/[0.1] flex items-center justify-center gap-1.5 cursor-pointer transition-all"
-                >
-                  <HistoryIcon className="w-3.5 h-3.5 text-[#6E6E73] dark:text-[#A1A1AA] shrink-0" />
-                  <span>Attendance History</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('history')}
+                className="w-full bg-white dark:bg-[#141416] hover:bg-[#F5F5F7] dark:hover:bg-[#1C1C20] text-[#1D1D1F] dark:text-[#F5F5F7] font-medium text-xs py-3 px-3 rounded-full border border-black/[0.08] dark:border-white/[0.1] flex items-center justify-center gap-1.5 cursor-pointer transition-all"
+              >
+                <HistoryIcon className="w-3.5 h-3.5 text-[#6E6E73] dark:text-[#A1A1AA] shrink-0" />
+                <span>Attendance History</span>
+              </button>
             </div>
 
             {/* Policy Summary */}
@@ -1027,33 +1052,76 @@ export default function EmployeeMobileApp({ user, onLogout }) {
         )}
 
         {/* PROFILE TAB */}
-        {activeTab === 'profile' && <EmployeeProfile user={user} onLogout={onLogout} />}
+        {activeTab === 'profile' && (
+          <EmployeeProfile
+            user={user}
+            records={records}
+            onLogout={onLogout}
+            onBackHome={() => setActiveTab('home')}
+            onOpenAttendance={() => setActiveTab('mark')}
+          />
+        )}
       </main>
 
-      {/* Mobile Bottom Navigation */}
+      {/* Mobile Floating Dock Navigation (Twitter-style Center Camera: Home, Requests, [Camera], History, Profile) */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-20 bg-[#FAFAFA]/90 dark:bg-[#0B0B0C]/90 backdrop-blur-xl border-t border-black/[0.07] dark:border-white/[0.08] px-2 py-1.5"
+        className="md:hidden fixed bottom-3 inset-x-0 z-20 px-4 pointer-events-none"
       >
-        <div className="max-w-md mx-auto grid grid-cols-4 gap-1">
-          {NAV_ITEMS.map(({ id, label, Icon }) => {
-            const isActive = activeTab === id || (id === 'home' && activeTab === 'mark');
-            return (
+        <div className="max-w-md mx-auto pointer-events-auto relative bg-white/95 dark:bg-[#141416]/95 backdrop-blur-xl border border-black/[0.08] dark:border-white/[0.1] rounded-full shadow-[0_12px_30px_-8px_rgba(0,0,0,0.18)] dark:shadow-[0_14px_34px_-8px_rgba(0,0,0,0.8)] px-2 py-1.5">
+          <div className="grid grid-cols-5 items-center">
+            {LEFT_NAV_ITEMS.map(({ id, label, Icon }) => {
+              const isActive = activeTab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setActiveTab(id)}
+                  className={`flex flex-col items-center justify-center py-1 rounded-2xl text-[10px] font-medium cursor-pointer transition-colors ${
+                    isActive
+                      ? 'text-emerald-700 dark:text-emerald-400'
+                      : 'text-[#6E6E73] dark:text-[#A1A1AA]'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 mb-0.5" />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+
+            {/* Center Floating Camera Button */}
+            <div className="flex items-center justify-center">
               <button
-                key={id}
                 type="button"
-                onClick={() => setActiveTab(id)}
-                className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-medium cursor-pointer transition-colors ${
-                  isActive
-                    ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-500/10'
-                    : 'text-[#6E6E73] dark:text-[#A1A1AA]'
+                onClick={() => setActiveTab('mark')}
+                aria-label="Mark attendance camera"
+                className={`-mt-6 w-14 h-14 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white border-[3px] border-[#FAFAFA] dark:border-[#0B0B0C] shadow-[0_8px_20px_-4px_rgba(5,150,105,0.65)] flex items-center justify-center cursor-pointer transition-all ${
+                  activeTab === 'mark' ? 'ring-2 ring-emerald-500 scale-105' : ''
                 }`}
               >
-                <Icon className="w-4 h-4 mb-0.5" />
-                <span>{label}</span>
+                <CameraIcon className="w-6 h-6" />
               </button>
-            );
-          })}
+            </div>
+
+            {RIGHT_NAV_ITEMS.map(({ id, label, Icon }) => {
+              const isActive = activeTab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setActiveTab(id)}
+                  className={`flex flex-col items-center justify-center py-1 rounded-2xl text-[10px] font-medium cursor-pointer transition-colors ${
+                    isActive
+                      ? 'text-emerald-700 dark:text-emerald-400'
+                      : 'text-[#6E6E73] dark:text-[#A1A1AA]'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 mb-0.5" />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </nav>
     </div>

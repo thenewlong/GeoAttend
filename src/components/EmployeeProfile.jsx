@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useCallback } from 'react';
 import { apiRequest } from '../api/client';
 import brandLogo from '../assets/logo.jpeg';
