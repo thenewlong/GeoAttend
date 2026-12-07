@@ -1,184 +1,189 @@
-// routes/attendance.route.js
-import express from 'express';
-import crypto from 'crypto';
-import pool from '../src/db.js'; // Apne db pool path ke hisaab se adjust karein
+import { Router } from 'express';
+import { pool } from '../db.js';
+import { requireAuth } from '../middleware/auth.js';
+import { haversineMeters, isWithinTimeWindow } from '../services/geo.service.js';
+import { uploadSelfieToImgBB } from '../services/imgbb.service.js';
 
-const router = express.Router();
+const router = Router();
 
-const CAMPUS_LAT = 23.865;
-const CAMPUS_LNG = 91.3353;
-const ALLOWED_RADIUS = 7600; // meters
-
-function parseIncomingBody(rawBody) {
-  let payload = rawBody ?? {};
-
-  if (typeof payload === 'string') {
-    const trimmed = payload.trim();
-    if (!trimmed) return {};
-    payload = JSON.parse(trimmed);
-  }
-
-  // Handle double-encoded JSON strings ("{\"lat\":...}")
-  if (typeof payload === 'string') {
-    const trimmedInner = payload.trim();
-    payload = trimmedInner ? JSON.parse(trimmedInner) : {};
-  }
-
-  return payload && typeof payload === 'object' ? payload : {};
-}
-
-function calculateDistanceMeters(lat1, lon1, lat2, lon2) {
-  const R = 6371e3;
-  const dLat = ((lat2 - lat1) * Math.PI) / 180;
-  const dLon = ((lon2 - lon1) * Math.PI) / 180;
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLon / 2) ** 2;
-  return Math.round(2 * R * Math.asin(Math.sqrt(a)));
-}
-
-async function uploadSelfieToImgBB(selfieBase64) {
-  const apiKey = String(process.env.IMGBB_API_KEY || '').trim();
-  if (!apiKey) {
-    const err = new Error('IMGBB_API_KEY is not configured on server');
-    err.statusCode = 500;
-    throw err;
-  }
-
-  if (!selfieBase64 || typeof selfieBase64 !== 'string') {
-    const err = new Error('Selfie image is required');
-    err.statusCode = 400;
-    throw err;
-  }
-
-  const cleanBase64 = selfieBase64
-    .replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, '')
-    .trim();
-
-  if (!cleanBase64) {
-    const err = new Error('Invalid selfie image data');
-    err.statusCode = 400;
-    throw err;
-  }
-
-  const formData = new URLSearchParams();
-  formData.append('key', apiKey);
-  formData.append('image', cleanBase64);
-  formData.append('name', `worksyhq_${Date.now()}`);
-
-  const imgbbRes = await fetch('https://api.imgbb.com/1/upload', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-    },
-    body: formData.toString(),
+function getIstNow(date = new Date()) {
+  const istString = date.toLocaleString('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
   });
 
-  const rawText = await imgbbRes.text();
-  let imgbbJson = null;
-  try {
-    imgbbJson = JSON.parse(rawText);
-  } catch {
-    imgbbJson = null;
-  }
+  // Format in en-CA: "YYYY-MM-DD, HH:MM:SS"
+  const [datePart, timePart] = istString.split(',').map((s) => s.trim());
+  const [y, m, d] = datePart.split('-').map(Number);
+  const [hh, mm, ss] = timePart.split(':').map(Number);
 
-  if (!imgbbRes.ok || !imgbbJson?.success) {
-    const err = new Error('Internal upload error');
-    err.statusCode = 502;
-    err.details =
-      imgbbJson?.error?.message ||
-      rawText.slice(0, 250) ||
-      `ImgBB HTTP ${imgbbRes.status}`;
-    throw err;
-  }
+  // Construct a Date representing IST wall-clock components safely for dayOfWeek & window check
+  const istWallDate = new Date(y, m - 1, d, hh, mm, ss);
 
-  return (
-    imgbbJson.data?.display_url ||
-    imgbbJson.data?.url ||
-    imgbbJson.data?.image?.url ||
-    ''
-  );
+  return {
+    todayStr: datePart,
+    dayOfWeek: istWallDate.getDay(), // 0 = Sun ... 6 = Sat
+    timeHHMMSS: `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`,
+    istWallDate,
+  };
 }
 
-router.post('/', async (req, res) => {
+// Combined payload for Employee Mobile Dashboard (Home + History)
+router.get('/dashboard', requireAuth, async (req, res, next) => {
   try {
-    let body;
-    try {
-      body = parseIncomingBody(req.body);
-    } catch (parseErr) {
-      return res.status(400).json({
-        error: 'Invalid JSON payload in attendance request',
-        details: parseErr?.message || 'Malformed request body',
+    const employeeId = req.user.id;
+    const { todayStr } = getIstNow();
+
+    const [polRes, todayRes, recentRes] = await Promise.all([
+      pool.query('SELECT * FROM attendance_policies WHERE id = 1'),
+      pool.query(
+        `SELECT id, ref_code, attendance_date, check_in_time, distance_meters, selfie_url, status
+         FROM attendance_records
+         WHERE employee_id = $1 AND attendance_date = $2`,
+        [employeeId, todayStr]
+      ),
+      pool.query(
+        `SELECT id, ref_code, attendance_date, check_in_time, distance_meters, selfie_url, status
+         FROM attendance_records
+         WHERE employee_id = $1
+         ORDER BY attendance_date DESC, check_in_time DESC
+         LIMIT 20`,
+        [employeeId]
+      ),
+    ]);
+
+    const rawPolicy = polRes.rows[0] || null;
+    const policy = rawPolicy
+      ? {
+          ...rawPolicy,
+          weekly_off: Array.isArray(rawPolicy.weekly_off) ? rawPolicy.weekly_off : [],
+        }
+      : null;
+
+    res.json({
+      policy,
+      todayRecord: todayRes.rows[0] || null,
+      records: recentRes.rows,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Mark attendance (GPS + Time Window + Holiday/Weekly-Off + ImgBB Selfie + PostgreSQL)
+router.post('/', requireAuth, async (req, res, next) => {
+  try {
+    const { lat, lng, accuracy = 0, selfieBase64 } = req.body;
+    const employeeId = req.user.id;
+
+    if (typeof lat !== 'number' || typeof lng !== 'number' || !selfieBase64) {
+      return res.status(400).json({ error: 'lat, lng, and selfieBase64 are required' });
+    }
+
+    const polRes = await pool.query('SELECT * FROM attendance_policies WHERE id = 1');
+    const policy = polRes.rows[0];
+    if (!policy) {
+      return res.status(500).json({ error: 'Attendance policy not configured' });
+    }
+
+    const weeklyOff = Array.isArray(policy.weekly_off) ? policy.weekly_off.map(Number) : [];
+    const { todayStr, dayOfWeek, timeHHMMSS, istWallDate } = getIstNow();
+
+    // 1. Duplicate check for today
+    const dupRes = await pool.query(
+      'SELECT id FROM attendance_records WHERE employee_id = $1 AND attendance_date = $2',
+      [employeeId, todayStr]
+    );
+    if (dupRes.rowCount > 0) {
+      return res.status(409).json({ error: 'Attendance already marked for today' });
+    }
+
+    // 2. Holiday / weekly-off check (supports 7-day open when weeklyOff is empty & working day overrides)
+    const holRes = await pool.query('SELECT * FROM holidays WHERE holiday_date = $1', [todayStr]);
+    const holiday = holRes.rows[0];
+    const isHolidayClosed = Boolean(holiday && !holiday.is_working_override);
+    const isWeeklyOffClosed = Boolean(!holiday && weeklyOff.includes(dayOfWeek));
+
+    if (isHolidayClosed || isWeeklyOffClosed) {
+      return res.status(403).json({
+        error: isHolidayClosed
+          ? `Attendance is disabled on holiday (${holiday.name})`
+          : 'Attendance is disabled on weekly off day',
       });
     }
 
-    const lat = Number(body.lat);
-    const lng = Number(body.lng);
-    const accuracy = Number(body.accuracy ?? 0);
-    const selfieBase64 = body.selfieBase64;
-
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-      return res.status(400).json({ error: 'Valid GPS latitude and longitude are required.' });
-    }
-
-    const distanceMeters = calculateDistanceMeters(lat, lng, CAMPUS_LAT, CAMPUS_LNG);
-    if (distanceMeters > ALLOWED_RADIUS) {
-      return res.status(400).json({
-        error: `Outside allowed campus radius (${distanceMeters}m away; limit ${ALLOWED_RADIUS}m).`,
+    // 3. Time window check
+    const startHHMM = String(policy.window_start).slice(0, 5);
+    const endHHMM = String(policy.window_end).slice(0, 5);
+    if (!isWithinTimeWindow(startHHMM, endHHMM, istWallDate)) {
+      return res.status(403).json({
+        error: `Outside permitted attendance window (${startHHMM}–${endHHMM})`,
       });
     }
 
-    const selfieUrl = await uploadSelfieToImgBB(selfieBase64);
-    const refCode = `WSQ-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
-    const userId = req.user?.id || req.user?.userId || body.userId || null;
-    const now = new Date();
-    const attendanceDate = now.toISOString().slice(0, 10);
-    const checkInTime = now.toTimeString().slice(0, 8);
+    // 4. Geofence & GPS accuracy check
+    const distance = Math.round(
+      haversineMeters(lat, lng, policy.campus_lat, policy.campus_lng)
+    );
+    if (distance > policy.radius_meters) {
+      return res.status(403).json({
+        error: `Outside campus radius (${distance}m > ${policy.radius_meters}m)`,
+      });
+    }
+    if (accuracy && Number(accuracy) > Number(policy.max_accuracy_meters)) {
+      return res.status(400).json({
+        error: `GPS accuracy too low (${Math.round(accuracy)}m > ${policy.max_accuracy_meters}m)`,
+      });
+    }
 
-    // Apne attendance table ke columns ke hisaab se column names adjust karein
-    const insertQuery = `
-      INSERT INTO attendance_records (
-        user_id,
-        attendance_date,
-        check_in_time,
+    // 5. Upload selfie to ImgBB via backend
+    const uploaded = await uploadSelfieToImgBB(selfieBase64, `${employeeId}-${todayStr}`);
+    const refCode = `GA-${Date.now().toString(36).toUpperCase()}`;
+
+    // 6. Save attendance record in PostgreSQL
+    const insRes = await pool.query(
+      `INSERT INTO attendance_records
+        (ref_code, entity_type, employee_id, attendance_date, check_in_time, user_lat, user_lng, distance_meters, selfie_url, selfie_delete_url, status)
+       VALUES ($1, 'employee', $2, $3, $4, $5, $6, $7, $8, $9, 'Present')
+       RETURNING id, ref_code, employee_id, attendance_date, check_in_time, distance_meters, selfie_url, status`,
+      [
+        refCode,
+        employeeId,
+        todayStr,
+        timeHHMMSS,
         lat,
         lng,
-        accuracy_meters,
-        distance_meters,
-        selfie_url,
-        ref_code,
-        status
-      )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-      RETURNING *
-    `;
+        distance,
+        uploaded.url,
+        uploaded.deleteUrl,
+      ]
+    );
 
-    const values = [
-      userId,
-      attendanceDate,
-      checkInTime,
-      lat,
-      lng,
-      Number.isFinite(accuracy) ? accuracy : 0,
-      distanceMeters,
-      selfieUrl,
-      refCode,
-      'Present',
-    ];
-
-    const result = await pool.query(insertQuery, values);
-    const record = result.rows[0];
-
-    return res.status(201).json({ record });
+    res.status(201).json({ record: insRes.rows[0] });
   } catch (err) {
-    console.error('POST /api/attendance error:', err);
-    const statusCode = err?.statusCode || 500;
-    return res.status(statusCode).json({
-      error: err?.message || 'Internal upload error',
-      ...(err?.details ? { details: err.details } : {}),
-    });
+    next(err);
+  }
+});
+
+// Logged-in employee attendance history
+router.get('/me', requireAuth, async (req, res, next) => {
+  try {
+    const r = await pool.query(
+      `SELECT id, ref_code, attendance_date, check_in_time, distance_meters, selfie_url, status
+       FROM attendance_records
+       WHERE employee_id = $1
+       ORDER BY attendance_date DESC, check_in_time DESC`,
+      [req.user.id]
+    );
+    res.json({ records: r.rows });
+  } catch (err) {
+    next(err);
   }
 });
 
