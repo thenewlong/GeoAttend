@@ -56,19 +56,28 @@ export default function Attendance({ onSuccess }) {
     setCameraActive(false);
   }, [clearAutoCaptureTimer]);
 
+  const formatError = (err, fallback) => {
+    const detail = err?.data?.details || err?.details;
+    const base = err?.data?.error || err?.message || fallback;
+    return detail ? `${base} (${detail})` : base;
+  };
+
   const submitAttendanceAuto = useCallback(
     async (gpsData, selfieBase64) => {
       setStepPhase('submitting');
-      setStatusText('Saving attendance...');
+      setStatusText('Uploading selfie & saving attendance...');
 
       const data = await apiRequest('/attendance', {
         method: 'POST',
-        body: {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
           lat: gpsData.lat,
           lng: gpsData.lng,
           accuracy: gpsData.accuracy,
           selfieBase64,
-        },
+        }),
       });
 
       setSubmittedRecord(data.record);
@@ -129,7 +138,7 @@ export default function Attendance({ onSuccess }) {
       captureLockedRef.current = false;
       setStepPhase('idle');
       setStatusText('');
-      setErrorMsg(err.message || 'Auto attendance failed.');
+      setErrorMsg(formatError(err, 'Auto attendance failed.'));
     }
   }, [clearAutoCaptureTimer, submitAttendanceAuto]);
 
@@ -245,34 +254,40 @@ export default function Attendance({ onSuccess }) {
 
   if (submittedRecord) {
     return (
-      <div className="max-w-md mx-auto bg-white border border-slate-200/90 p-6 sm:p-7 rounded-xl shadow-[0_8px_24px_-12px_rgba(15,23,42,0.12)] text-center space-y-4 mt-4 text-slate-900 antialiased">
-        <div className="w-12 h-12 bg-emerald-50 text-emerald-700 rounded-full flex items-center justify-center mx-auto text-lg font-semibold border border-emerald-200">
+      <div className="max-w-md mx-auto bg-white dark:bg-[#141416] border border-slate-200/90 dark:border-white/[0.08] p-6 sm:p-7 rounded-2xl shadow-[0_8px_24px_-12px_rgba(15,23,42,0.12)] text-center space-y-4 mt-4 text-slate-900 dark:text-[#F5F5F7] antialiased">
+        <div className="w-12 h-12 bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400 rounded-full flex items-center justify-center mx-auto text-lg font-semibold border border-emerald-200 dark:border-emerald-700/40">
           ✓
         </div>
         <div className="space-y-1">
-          <div className="text-[11px] font-mono uppercase tracking-wider text-emerald-700">
+          <div className="text-[11px] font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
             Verified &amp; Saved
           </div>
-          <h2 className="text-xl font-semibold tracking-tight text-slate-950">
+          <h2 className="text-xl font-semibold tracking-tight text-slate-950 dark:text-[#F5F5F7]">
             Attendance Marked
           </h2>
         </div>
-        <p className="text-xs sm:text-[13px] text-slate-600">
-          Ref: <span className="font-mono font-semibold text-slate-900">{submittedRecord.ref_code}</span> ·{' '}
-          Distance: <span className="font-mono font-semibold text-slate-900">{submittedRecord.distance_meters}m</span> ·{' '}
-          <span className="text-emerald-700 font-medium">{submittedRecord.status}</span>
+        <p className="text-xs sm:text-[13px] text-slate-600 dark:text-[#A1A1AA]">
+          Ref:{' '}
+          <span className="font-mono font-semibold text-slate-900 dark:text-white">
+            {submittedRecord.ref_code}
+          </span>{' '}
+          · Distance:{' '}
+          <span className="font-mono font-semibold text-slate-900 dark:text-white">
+            {submittedRecord.distance_meters}m
+          </span>{' '}
+          · <span className="text-emerald-700 dark:text-emerald-400 font-medium">{submittedRecord.status}</span>
         </p>
         {submittedRecord.selfie_url && (
           <img
             src={submittedRecord.selfie_url}
             alt="Uploaded selfie"
-            className="w-28 h-24 object-cover rounded-lg mx-auto border border-slate-200"
+            className="w-28 h-24 object-cover rounded-xl mx-auto border border-slate-200 dark:border-white/[0.1]"
           />
         )}
         <button
           type="button"
           onClick={resetForm}
-          className="bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer"
+          className="bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-[#E4E4E7] text-white dark:text-[#0B0B0C] px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-colors cursor-pointer"
         >
           Done
         </button>
@@ -281,34 +296,36 @@ export default function Attendance({ onSuccess }) {
   }
 
   return (
-    <div className="max-w-md mx-auto bg-white border border-slate-200/90 p-5 sm:p-6 rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-5 text-slate-900 antialiased">
-      <div className="border-b border-slate-100 pb-4 space-y-1">
+    <div className="max-w-md mx-auto bg-white dark:bg-[#141416] border border-slate-200/90 dark:border-white/[0.08] p-5 sm:p-6 rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-5 text-slate-900 dark:text-[#F5F5F7] antialiased">
+      <div className="border-b border-slate-100 dark:border-white/[0.08] pb-4 space-y-1">
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-emerald-700">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
             <span>One-Click Check-In</span>
           </span>
-          <span className="text-[11px] font-mono text-slate-400">NIELIT Agartala</span>
+          <span className="text-[11px] font-mono text-slate-400 dark:text-[#71717A]">
+            NIELIT Agartala
+          </span>
         </div>
-        <h2 className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-slate-950">
+        <h2 className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-slate-950 dark:text-[#F5F5F7]">
           Quick Attendance
         </h2>
-        <p className="text-xs text-slate-500 leading-relaxed">
+        <p className="text-xs text-slate-500 dark:text-[#A1A1AA] leading-relaxed">
           One click checks campus GPS, captures live selfie, and marks attendance automatically.
         </p>
       </div>
 
       {errorMsg && (
-        <div className="p-3 rounded-lg bg-rose-50/80 border border-rose-200 text-rose-700 text-xs font-medium">
+        <div className="p-3 rounded-xl bg-rose-50/80 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-rose-700 dark:text-rose-300 text-xs font-medium break-words">
           {errorMsg}
         </div>
       )}
 
       {statusText && (
-        <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80 text-slate-700 text-xs font-medium flex items-center justify-between gap-2">
+        <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#1C1C20] border border-slate-200/80 dark:border-white/[0.08] text-slate-700 dark:text-[#D4D4D8] text-xs font-medium flex items-center justify-between gap-2">
           <span>{statusText}</span>
           {distance !== null && isInside && (
-            <span className="font-mono text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full shrink-0">
+            <span className="font-mono text-[11px] text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-700/40 px-2 py-0.5 rounded-full shrink-0">
               {distance}m
             </span>
           )}
@@ -322,9 +339,9 @@ export default function Attendance({ onSuccess }) {
             autoPlay
             playsInline
             muted
-            className="w-full h-52 border border-slate-200 rounded-xl object-cover bg-slate-950"
+            className="w-full h-52 border border-slate-200 dark:border-white/[0.1] rounded-xl object-cover bg-slate-950"
           />
-          <p className="text-[11px] font-mono text-slate-500 text-center">
+          <p className="text-[11px] font-mono text-slate-500 dark:text-[#A1A1AA] text-center">
             Capturing selfie automatically...
           </p>
         </div>
@@ -333,15 +350,19 @@ export default function Attendance({ onSuccess }) {
       <canvas ref={canvasRef} className="hidden" />
 
       {!cameraActive && capturedImage && busy && (
-        <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+        <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-[#1C1C20] border border-slate-200/80 dark:border-white/[0.08]">
           <img
             src={capturedImage}
             alt="Captured preview"
-            className="w-14 h-12 rounded-lg object-cover border border-slate-200 shrink-0"
+            className="w-14 h-12 rounded-lg object-cover border border-slate-200 dark:border-white/[0.1] shrink-0"
           />
-          <div className="text-xs text-slate-600">
-            <div className="font-medium text-slate-900">Saving attendance...</div>
-            <div className="text-[11px] text-slate-400">No extra submit needed</div>
+          <div className="text-xs text-slate-600 dark:text-[#A1A1AA]">
+            <div className="font-medium text-slate-900 dark:text-[#F5F5F7]">
+              Saving attendance...
+            </div>
+            <div className="text-[11px] text-slate-400 dark:text-[#71717A]">
+              No extra submit needed
+            </div>
           </div>
         </div>
       )}
@@ -350,14 +371,16 @@ export default function Attendance({ onSuccess }) {
         type="button"
         disabled={busy}
         onClick={handleOneClickAttendance}
-        className="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white py-3.5 px-4 rounded-xl font-medium text-sm shadow-xs transition-all cursor-pointer"
+        className="w-full bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-700 disabled:opacity-60 text-white py-3.5 px-4 rounded-xl font-medium text-sm shadow-xs transition-all cursor-pointer"
       >
         {busy ? statusText || 'Processing...' : 'Mark Attendance Now'}
       </button>
 
       {coords && (
-        <div className="text-[11px] font-mono text-slate-400 flex items-center justify-between pt-1">
-          <span>GPS: {coords.lat.toFixed(4)}, {coords.lng.toFixed(4)}</span>
+        <div className="text-[11px] font-mono text-slate-400 dark:text-[#71717A] flex items-center justify-between pt-1">
+          <span>
+            GPS: {coords.lat.toFixed(4)}, {coords.lng.toFixed(4)}
+          </span>
           <span>Radius: {ALLOWED_RADIUS}m</span>
         </div>
       )}
