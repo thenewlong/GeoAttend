@@ -257,139 +257,143 @@ export default function Attendance({ onSuccess }) {
 
   if (submittedRecord) {
     return (
-      <div className="max-w-md mx-auto bg-white dark:bg-[#141416] border border-slate-200/90 dark:border-white/[0.08] p-6 sm:p-7 rounded-2xl shadow-[0_8px_24px_-12px_rgba(15,23,42,0.12)] text-center space-y-4 mt-4 text-slate-900 dark:text-[#F5F5F7] antialiased">
-        <div className="w-12 h-12 bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400 rounded-full flex items-center justify-center mx-auto text-lg font-semibold border border-emerald-200 dark:border-emerald-700/40">
-          ✓
-        </div>
-        <div className="space-y-1">
-          <div className="text-[11px] font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-            Verified &amp; Saved
+      <div className="w-full max-w-md sm:max-w-lg mx-auto px-3 sm:px-0 mt-3 sm:mt-6 antialiased">
+        <div className="bg-[#F8FAFC] dark:bg-[#14161A] border border-slate-200/80 dark:border-white/[0.08] p-6 sm:p-8 rounded-3xl shadow-[0_12px_32px_-18px_rgba(15,23,42,0.16)] text-center space-y-5 text-slate-800 dark:text-[#E6E8EC]">
+          <div className="w-12 h-12 bg-emerald-500/12 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 rounded-full flex items-center justify-center mx-auto text-base font-semibold border border-emerald-500/25">
+            ✓
           </div>
-          <h2 className="text-xl font-semibold tracking-tight text-slate-950 dark:text-[#F5F5F7]">
-            Attendance Marked
-          </h2>
+          <div className="space-y-1">
+            <div className="text-[11px] font-medium uppercase tracking-widest text-emerald-700 dark:text-emerald-300">
+              Verified &amp; Saved
+            </div>
+            <h2 className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-slate-900 dark:text-[#F3F4F6]">
+              Attendance Marked
+            </h2>
+          </div>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-[#A0A6B2] leading-relaxed">
+            Ref:{' '}
+            <span className="font-mono font-medium text-slate-800 dark:text-[#E6E8EC]">
+              {submittedRecord.ref_code}
+            </span>{' '}
+            · Distance:{' '}
+            <span className="font-mono font-medium text-slate-800 dark:text-[#E6E8EC]">
+              {submittedRecord.distance_meters}m
+            </span>{' '}
+            ·{' '}
+            <span className="text-emerald-700 dark:text-emerald-300 font-medium">
+              {submittedRecord.status}
+            </span>
+          </p>
+          {submittedRecord.selfie_url && (
+            <img
+              src={submittedRecord.selfie_url}
+              alt="Saved selfie"
+              className="w-28 h-24 sm:w-32 sm:h-28 object-cover rounded-2xl mx-auto border border-slate-200/90 dark:border-white/[0.1] shadow-2xs"
+            />
+          )}
+          <button
+            type="button"
+            onClick={resetForm}
+            className="w-full sm:w-auto bg-slate-800 dark:bg-[#E6E8EC] hover:bg-slate-700 dark:hover:bg-white text-[#F8FAFC] dark:text-[#111317] px-6 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all duration-150 cursor-pointer"
+          >
+            Done
+          </button>
         </div>
-        <p className="text-xs sm:text-[13px] text-slate-600 dark:text-[#A1A1AA]">
-          Ref:{' '}
-          <span className="font-mono font-semibold text-slate-900 dark:text-white">
-            {submittedRecord.ref_code}
-          </span>{' '}
-          · Distance:{' '}
-          <span className="font-mono font-semibold text-slate-900 dark:text-white">
-            {submittedRecord.distance_meters}m
-          </span>{' '}
-          ·{' '}
-          <span className="text-emerald-700 dark:text-emerald-400 font-medium">
-            {submittedRecord.status}
-          </span>
-        </p>
-        {submittedRecord.selfie_url && (
-          <img
-            src={submittedRecord.selfie_url}
-            alt="Saved selfie"
-            className="w-28 h-24 object-cover rounded-xl mx-auto border border-slate-200 dark:border-white/[0.1]"
-          />
-        )}
-        <button
-          type="button"
-          onClick={resetForm}
-          className="bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-[#E4E4E7] text-white dark:text-[#0B0B0C] px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-colors cursor-pointer"
-        >
-          Done
-        </button>
       </div>
     );
   }
 
   return (
-    <div className="max-w-md mx-auto bg-white dark:bg-[#141416] border border-slate-200/90 dark:border-white/[0.08] p-5 sm:p-6 rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-5 text-slate-900 dark:text-[#F5F5F7] antialiased">
-      <div className="border-b border-slate-100 dark:border-white/[0.08] pb-4 space-y-1">
-        <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
-            <span>One-Click Check-In</span>
-          </span>
-          <span className="text-[11px] font-mono text-slate-400 dark:text-[#71717A]">
-            NIELIT Agartala
-          </span>
-        </div>
-        <h2 className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-slate-950 dark:text-[#F5F5F7]">
-          Quick Attendance
-        </h2>
-        <p className="text-xs text-slate-500 dark:text-[#A1A1AA] leading-relaxed">
-          One click checks campus GPS, captures live selfie, and marks attendance automatically.
-        </p>
-      </div>
-
-      {errorMsg && (
-        <div className="p-3 rounded-xl bg-rose-50/80 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-rose-700 dark:text-rose-300 text-xs font-medium break-words">
-          {errorMsg}
-        </div>
-      )}
-
-      {statusText && (
-        <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#1C1C20] border border-slate-200/80 dark:border-white/[0.08] text-slate-700 dark:text-[#D4D4D8] text-xs font-medium flex items-center justify-between gap-2">
-          <span>{statusText}</span>
-          {distance !== null && isInside && (
-            <span className="font-mono text-[11px] text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-700/40 px-2 py-0.5 rounded-full shrink-0">
-              {distance}m
+    <div className="w-full max-w-md sm:max-w-lg mx-auto px-3 sm:px-0 antialiased">
+      <div className="bg-[#F8FAFC] dark:bg-[#14161A] border border-slate-200/80 dark:border-white/[0.08] p-5 sm:p-7 rounded-3xl shadow-[0_10px_28px_-18px_rgba(15,23,42,0.14)] space-y-5 text-slate-800 dark:text-[#E6E8EC]">
+        <div className="border-b border-slate-200/70 dark:border-white/[0.07] pb-4 space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
+              <span>One-Click Check-In</span>
             </span>
-          )}
-        </div>
-      )}
-
-      {cameraActive && (
-        <div className="space-y-2">
-          <video
-            ref={videoRef}
-            autoPlay
-            playsInline
-            muted
-            className="w-full h-52 border border-slate-200 dark:border-white/[0.1] rounded-xl object-cover bg-slate-950"
-          />
-          <p className="text-[11px] font-mono text-slate-500 dark:text-[#A1A1AA] text-center">
-            Capturing selfie automatically...
+            <span className="text-[11px] font-mono text-slate-500 dark:text-[#8E95A2]">
+              NIELIT Agartala
+            </span>
+          </div>
+          <h2 className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-slate-900 dark:text-[#F3F4F6]">
+            Quick Attendance
+          </h2>
+          <p className="text-xs sm:text-[13px] text-slate-600 dark:text-[#A0A6B2] leading-relaxed">
+            One click checks campus GPS, captures live selfie, and marks attendance automatically.
           </p>
         </div>
-      )}
 
-      <canvas ref={canvasRef} className="hidden" />
+        {errorMsg && (
+          <div className="p-3.5 rounded-2xl bg-rose-500/8 dark:bg-rose-500/12 border border-rose-300/80 dark:border-rose-400/25 text-rose-800 dark:text-rose-200 text-xs sm:text-[13px] font-medium leading-relaxed break-words">
+            {errorMsg}
+          </div>
+        )}
 
-      {!cameraActive && capturedImage && busy && (
-        <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-[#1C1C20] border border-slate-200/80 dark:border-white/[0.08]">
-          <img
-            src={capturedImage}
-            alt="Captured preview"
-            className="w-14 h-12 rounded-lg object-cover border border-slate-200 dark:border-white/[0.1] shrink-0"
-          />
-          <div className="text-xs text-slate-600 dark:text-[#A1A1AA]">
-            <div className="font-medium text-slate-900 dark:text-[#F5F5F7]">
-              Saving attendance...
-            </div>
-            <div className="text-[11px] text-slate-400 dark:text-[#71717A]">
-              No extra submit needed
+        {statusText && (
+          <div className="p-3.5 rounded-2xl bg-slate-100/90 dark:bg-[#1C1F26] border border-slate-200/80 dark:border-white/[0.07] text-slate-700 dark:text-[#CBD2DC] text-xs sm:text-[13px] font-medium flex items-center justify-between gap-3">
+            <span className="leading-snug">{statusText}</span>
+            {distance !== null && isInside && (
+              <span className="font-mono text-[11px] text-emerald-800 dark:text-emerald-300 bg-emerald-500/12 dark:bg-emerald-500/15 border border-emerald-500/25 px-2.5 py-0.5 rounded-full shrink-0">
+                {distance}m
+              </span>
+            )}
+          </div>
+        )}
+
+        {cameraActive && (
+          <div className="space-y-2.5">
+            <video
+              ref={videoRef}
+              autoPlay
+              playsInline
+              muted
+              className="w-full h-52 sm:h-60 border border-slate-200/90 dark:border-white/[0.1] rounded-2xl object-cover bg-slate-900"
+            />
+            <p className="text-[11px] sm:text-xs font-mono text-slate-500 dark:text-[#8E95A2] text-center">
+              Capturing selfie automatically...
+            </p>
+          </div>
+        )}
+
+        <canvas ref={canvasRef} className="hidden" />
+
+        {!cameraActive && capturedImage && busy && (
+          <div className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-slate-100/90 dark:bg-[#1C1F26] border border-slate-200/80 dark:border-white/[0.07]">
+            <img
+              src={capturedImage}
+              alt="Captured preview"
+              className="w-14 h-12 sm:w-16 sm:h-14 rounded-xl object-cover border border-slate-200 dark:border-white/[0.1] shrink-0"
+            />
+            <div className="text-xs sm:text-[13px] text-slate-600 dark:text-[#A0A6B2]">
+              <div className="font-medium text-slate-800 dark:text-[#E6E8EC]">
+                Saving attendance...
+              </div>
+              <div className="text-[11px] text-slate-500 dark:text-[#8E95A2]">
+                No extra submit needed
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      <button
-        type="button"
-        disabled={busy}
-        onClick={handleOneClickAttendance}
-        className="w-full bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-700 disabled:opacity-60 text-white py-3.5 px-4 rounded-xl font-medium text-sm shadow-xs transition-all cursor-pointer"
-      >
-        {busy ? statusText || 'Processing...' : 'Mark Attendance Now'}
-      </button>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={handleOneClickAttendance}
+          className="w-full bg-slate-800 dark:bg-emerald-600 hover:bg-slate-700 dark:hover:bg-emerald-500 disabled:opacity-60 text-[#F8FAFC] dark:text-white py-3.5 px-5 rounded-2xl font-medium text-sm shadow-xs transition-all duration-150 active:scale-[0.99] cursor-pointer"
+        >
+          {busy ? statusText || 'Processing...' : 'Mark Attendance Now'}
+        </button>
 
-      {coords && (
-        <div className="text-[11px] font-mono text-slate-400 dark:text-[#71717A] flex items-center justify-between pt-1">
-          <span>
-            GPS: {coords.lat.toFixed(4)}, {coords.lng.toFixed(4)}
-          </span>
-          <span>Radius: {ALLOWED_RADIUS}m</span>
-        </div>
-      )}
+        {coords && (
+          <div className="text-[11px] font-mono text-slate-500 dark:text-[#8E95A2] flex items-center justify-between pt-1">
+            <span>
+              GPS: {coords.lat.toFixed(4)}, {coords.lng.toFixed(4)}
+            </span>
+            <span>Radius: {ALLOWED_RADIUS}m</span>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

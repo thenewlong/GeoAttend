@@ -385,23 +385,23 @@ export default function EmployeeMobileApp({ user, onLogout }) {
   const statusBadgeStyle = (status) => {
     const normalized = String(status || 'pending').toLowerCase();
     if (normalized.includes('approv')) {
-      return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-600/20';
+      return 'bg-emerald-500/12 text-emerald-800 dark:text-emerald-300 border-emerald-600/20';
     }
     if (normalized.includes('reject') || normalized.includes('declin')) {
-      return 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-600/20';
+      return 'bg-rose-500/12 text-rose-800 dark:text-rose-300 border-rose-600/20';
     }
-    return 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-600/20';
+    return 'bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-600/20';
   };
 
   return (
     <div
-      className={`min-h-screen bg-[#FAFAFA] dark:bg-[#0B0B0C] text-[#1D1D1F] dark:text-[#F5F5F7] antialiased selection:bg-[#1D1D1F] selection:text-white dark:selection:bg-emerald-500 dark:selection:text-slate-950 pb-28 overflow-x-hidden transition-colors duration-300 ${
+      className={`min-h-screen bg-[#F4F5F7] dark:bg-[#101216] text-[#1E2229] dark:text-[#E6E8EC] antialiased selection:bg-[#1E2229] selection:text-white dark:selection:bg-emerald-500 dark:selection:text-slate-950 pb-28 md:pb-12 overflow-x-hidden transition-colors duration-300 ${
         darkMode ? 'dark' : ''
       }`}
     >
       {/* Top Header */}
-      <header className="sticky top-0 z-20 bg-[#FAFAFA]/85 dark:bg-[#0B0B0C]/85 backdrop-blur-xl border-b border-black/[0.06] dark:border-white/[0.08] px-4 sm:px-6 py-3">
-        <div className="max-w-md md:max-w-3xl mx-auto flex items-center justify-between gap-4">
+      <header className="sticky top-0 z-20 bg-[#F4F5F7]/90 dark:bg-[#101216]/90 backdrop-blur-xl border-b border-slate-300/60 dark:border-white/[0.08] px-4 sm:px-6 py-3">
+        <div className="max-w-md md:max-w-4xl mx-auto flex items-center justify-between gap-4">
           <button
             type="button"
             onClick={() => setActiveTab('home')}
@@ -410,13 +410,13 @@ export default function EmployeeMobileApp({ user, onLogout }) {
             <img
               src={brandLogo}
               alt="WorksyHQ Logo"
-              className="h-8 w-auto max-w-[105px] object-contain rounded-md shrink-0 transition-transform duration-300 group-hover:scale-[1.03]"
+              className="h-8 w-auto max-w-[105px] object-contain rounded-lg shrink-0 transition-transform duration-300 group-hover:scale-[1.03]"
             />
-            <div className="min-w-0 border-l border-black/[0.08] dark:border-white/[0.1] pl-2.5">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-[#6E6E73] dark:text-[#A1A1AA] truncate">
+            <div className="min-w-0 border-l border-slate-300/80 dark:border-white/[0.1] pl-2.5">
+              <div className="text-[10px] font-mono uppercase tracking-wider text-[#5B6270] dark:text-[#9CA3AF] truncate">
                 WorksyHQ
               </div>
-              <div className="text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
+              <div className="text-xs sm:text-[13px] font-medium text-[#1E2229] dark:text-[#E6E8EC] truncate">
                 {firstName}
               </div>
             </div>
@@ -425,7 +425,7 @@ export default function EmployeeMobileApp({ user, onLogout }) {
           {/* Desktop Navigation with Center Camera Trigger */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-1 bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-full px-2 py-1"
+            className="hidden md:flex items-center gap-1 bg-[#F9FAFB] dark:bg-[#171A20] border border-slate-200/90 dark:border-white/[0.08] rounded-full px-2 py-1 shadow-2xs"
           >
             {LEFT_NAV_ITEMS.map(({ id, label, Icon }) => {
               const isActive = activeTab === id;
@@ -436,8 +436,8 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                   onClick={() => setActiveTab(id)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
                     isActive
-                      ? 'bg-[#1D1D1F] dark:bg-white text-white dark:text-[#0B0B0C]'
-                      : 'text-[#6E6E73] dark:text-[#A1A1AA] hover:text-[#1D1D1F] dark:hover:text-white'
+                      ? 'bg-[#1E2229] dark:bg-[#E6E8EC] text-[#F9FAFB] dark:text-[#101216]'
+                      : 'text-[#5B6270] dark:text-[#9CA3AF] hover:text-[#1E2229] dark:hover:text-[#F3F4F6]'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -469,8 +469,8 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                   onClick={() => setActiveTab(id)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
                     isActive
-                      ? 'bg-[#1D1D1F] dark:bg-white text-white dark:text-[#0B0B0C]'
-                      : 'text-[#6E6E73] dark:text-[#A1A1AA] hover:text-[#1D1D1F] dark:hover:text-white'
+                      ? 'bg-[#1E2229] dark:bg-[#E6E8EC] text-[#F9FAFB] dark:text-[#101216]'
+                      : 'text-[#5B6270] dark:text-[#9CA3AF] hover:text-[#1E2229] dark:hover:text-[#F3F4F6]'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -485,7 +485,7 @@ export default function EmployeeMobileApp({ user, onLogout }) {
             <div
               role="group"
               aria-label="Theme mode"
-              className="inline-flex items-center p-0.5 rounded-full bg-white dark:bg-[#141416] border border-black/[0.08] dark:border-white/[0.1]"
+              className="inline-flex items-center p-0.5 rounded-full bg-[#F9FAFB] dark:bg-[#171A20] border border-slate-200/90 dark:border-white/[0.1]"
             >
               <button
                 type="button"
@@ -494,8 +494,8 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                 title="Light Mode"
                 className={`w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
                   !darkMode
-                    ? 'bg-[#1D1D1F] text-white'
-                    : 'text-[#A1A1AA] hover:text-white'
+                    ? 'bg-[#1E2229] text-[#F9FAFB]'
+                    : 'text-[#9CA3AF] hover:text-white'
                 }`}
               >
                 <SunIcon className="w-3.5 h-3.5" />
@@ -507,8 +507,8 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                 title="Dark Mode"
                 className={`w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
                   darkMode
-                    ? 'bg-white text-[#0B0B0C]'
-                    : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                    ? 'bg-[#E6E8EC] text-[#101216]'
+                    : 'text-[#5B6270] hover:text-[#1E2229]'
                 }`}
               >
                 <MoonIcon className="w-3.5 h-3.5" />
@@ -521,22 +521,22 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                 type="button"
                 onClick={() => setMenuOpen((prev) => !prev)}
                 aria-label="Account menu"
-                className="w-9 h-9 rounded-full bg-white dark:bg-[#141416] hover:bg-[#F5F5F7] dark:hover:bg-[#1C1C20] border border-black/[0.08] dark:border-white/[0.1] flex flex-col items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
+                className="w-9 h-9 rounded-full bg-[#F9FAFB] dark:bg-[#171A20] hover:bg-slate-200/70 dark:hover:bg-[#20242C] border border-slate-200/90 dark:border-white/[0.1] flex flex-col items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
               >
-                <span className="w-3.5 h-[1.5px] bg-[#1D1D1F] dark:bg-[#F5F5F7] block rounded-full" />
-                <span className="w-3.5 h-[1.5px] bg-[#1D1D1F] dark:bg-[#F5F5F7] block rounded-full" />
-                <span className="w-3.5 h-[1.5px] bg-[#1D1D1F] dark:bg-[#F5F5F7] block rounded-full" />
+                <span className="w-3.5 h-[1.5px] bg-[#1E2229] dark:bg-[#E6E8EC] block rounded-full" />
+                <span className="w-3.5 h-[1.5px] bg-[#1E2229] dark:bg-[#E6E8EC] block rounded-full" />
+                <span className="w-3.5 h-[1.5px] bg-[#1E2229] dark:bg-[#E6E8EC] block rounded-full" />
               </button>
 
               {menuOpen && (
-                <div className="absolute right-0 mt-2 w-44 bg-white/95 dark:bg-[#141416]/95 backdrop-blur-xl border border-black/[0.08] dark:border-white/[0.1] rounded-2xl shadow-lg p-1.5 z-30">
+                <div className="absolute right-0 mt-2 w-44 bg-[#F9FAFB]/95 dark:bg-[#171A20]/95 backdrop-blur-xl border border-slate-200/90 dark:border-white/[0.1] rounded-2xl shadow-lg p-1.5 z-30">
                   <button
                     type="button"
                     onClick={() => {
                       setMenuOpen(false);
                       setActiveTab('leave');
                     }}
-                    className="w-full text-left px-3 py-2 text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] rounded-xl hover:bg-[#F5F5F7] dark:hover:bg-[#1C1C20] cursor-pointer"
+                    className="w-full text-left px-3 py-2 text-xs font-medium text-[#1E2229] dark:text-[#E6E8EC] rounded-xl hover:bg-slate-200/60 dark:hover:bg-[#20242C] cursor-pointer"
                   >
                     Requests &amp; Leave
                   </button>
@@ -546,7 +546,7 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                       setMenuOpen(false);
                       setActiveTab('profile');
                     }}
-                    className="w-full text-left px-3 py-2 text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] rounded-xl hover:bg-[#F5F5F7] dark:hover:bg-[#1C1C20] cursor-pointer"
+                    className="w-full text-left px-3 py-2 text-xs font-medium text-[#1E2229] dark:text-[#E6E8EC] rounded-xl hover:bg-slate-200/60 dark:hover:bg-[#20242C] cursor-pointer"
                   >
                     Profile
                   </button>
@@ -556,7 +556,7 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                       setMenuOpen(false);
                       onLogout();
                     }}
-                    className="w-full text-left px-3 py-2 text-xs font-medium text-rose-600 dark:text-rose-400 rounded-xl hover:bg-rose-50/80 dark:hover:bg-rose-950/50 cursor-pointer"
+                    className="w-full text-left px-3 py-2 text-xs font-medium text-rose-700 dark:text-rose-300 rounded-xl hover:bg-rose-500/10 cursor-pointer"
                   >
                     Sign Out
                   </button>
@@ -568,14 +568,14 @@ export default function EmployeeMobileApp({ user, onLogout }) {
       </header>
 
       {/* Main Content Container */}
-      <main className="max-w-md md:max-w-3xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+      <main className="max-w-md md:max-w-4xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
         {/* MARK ATTENDANCE SCREEN */}
         {activeTab === 'mark' && (
           <div className="space-y-4">
             <button
               type="button"
               onClick={() => setActiveTab('home')}
-              className="bg-white dark:bg-[#141416] hover:bg-[#F5F5F7] dark:hover:bg-[#1C1C20] text-[#1D1D1F] dark:text-[#F5F5F7] border border-black/[0.08] dark:border-white/[0.1] rounded-full px-4 py-1.5 text-xs font-medium cursor-pointer transition-all"
+              className="bg-[#F9FAFB] dark:bg-[#171A20] hover:bg-slate-200/70 dark:hover:bg-[#20242C] text-[#1E2229] dark:text-[#E6E8EC] border border-slate-200/90 dark:border-white/[0.1] rounded-full px-4 py-1.5 text-xs font-medium cursor-pointer transition-all"
             >
               Back to Home
             </button>
@@ -591,28 +591,28 @@ export default function EmployeeMobileApp({ user, onLogout }) {
         {/* HOME TAB */}
         {activeTab === 'home' && (
           <div className="space-y-6">
-            <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 bg-white dark:bg-[#141416] border border-black/[0.06] dark:border-white/[0.08] rounded-full px-3 py-0.5 text-[10px] font-mono uppercase tracking-wider text-[#6E6E73] dark:text-[#A1A1AA]">
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-1.5 bg-[#F9FAFB] dark:bg-[#171A20] border border-slate-200/90 dark:border-white/[0.08] rounded-full px-3 py-0.5 text-[10px] font-mono uppercase tracking-wider text-[#5B6270] dark:text-[#9CA3AF]">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 animate-pulse" />
                 <span>Workspace</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] leading-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] leading-tight text-[#1E2229] dark:text-[#F3F4F6]">
                 {greeting},{' '}
                 <span className="text-emerald-700 dark:text-emerald-400">{firstName}</span>
               </h1>
-              <p className="text-xs sm:text-sm text-[#6E6E73] dark:text-[#A1A1AA]">
+              <p className="text-xs sm:text-sm text-[#5B6270] dark:text-[#9CA3AF] leading-relaxed">
                 Check-in status, attendance rules, and quick actions.
               </p>
             </div>
 
             {/* Hero Status Card */}
-            <div className="rounded-2xl p-5 bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] shadow-xs">
+            <div className="rounded-3xl p-5 sm:p-6 bg-[#F9FAFB] dark:bg-[#171A20] border border-slate-200/90 dark:border-white/[0.08] shadow-2xs">
               <div className="flex items-center gap-4">
                 <div
                   className={`w-12 h-12 rounded-full border flex items-center justify-center text-base font-bold shrink-0 ${
                     todayRecord
                       ? 'bg-emerald-600 text-white border-emerald-700'
-                      : 'bg-[#F5F5F7] dark:bg-[#1C1C20] text-[#1D1D1F] dark:text-[#F5F5F7] border-black/[0.1] dark:border-white/[0.1]'
+                      : 'bg-slate-200/70 dark:bg-[#222630] text-[#1E2229] dark:text-[#E6E8EC] border-slate-300/70 dark:border-white/[0.1]'
                   }`}
                 >
                   {todayRecord ? '✓' : '•'}
@@ -624,19 +624,19 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                       className={`text-[10px] font-mono uppercase tracking-wider font-semibold ${
                         todayRecord
                           ? 'text-emerald-700 dark:text-emerald-400'
-                          : 'text-[#6E6E73] dark:text-[#A1A1AA]'
+                          : 'text-[#5B6270] dark:text-[#9CA3AF]'
                       }`}
                     >
                       {todayRecord ? 'Checked In' : 'Not Checked In'}
                     </span>
-                    <span className="text-[11px] font-mono text-[#86868B] dark:text-[#71717A]">
+                    <span className="text-[11px] font-mono text-[#6E7685] dark:text-[#8E95A2]">
                       {currentTime}
                     </span>
                   </div>
-                  <h2 className="text-base sm:text-lg font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] mt-0.5">
+                  <h2 className="text-base sm:text-lg font-semibold tracking-tight text-[#1E2229] dark:text-[#F3F4F6] mt-0.5">
                     {todayRecord ? "You're checked in today" : 'Mark your attendance today'}
                   </h2>
-                  <p className="text-xs text-[#6E6E73] dark:text-[#A1A1AA] mt-1 flex items-center gap-1.5 truncate">
+                  <p className="text-xs sm:text-[13px] text-[#5B6270] dark:text-[#9CA3AF] mt-1 flex items-center gap-1.5 truncate">
                     <PinIcon className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
                     <span className="truncate">
                       {todayRecord
@@ -649,22 +649,22 @@ export default function EmployeeMobileApp({ user, onLogout }) {
             </div>
 
             {/* Secondary Quick Actions */}
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setActiveTab('leave')}
-                className="w-full bg-[#1D1D1F] dark:bg-white hover:bg-[#333336] dark:hover:bg-[#E4E4E7] text-white dark:text-[#0B0B0C] font-medium text-xs py-3 px-3 rounded-full flex items-center justify-center gap-1.5 cursor-pointer transition-all"
+                className="w-full bg-[#1E2229] dark:bg-[#E6E8EC] hover:bg-[#2D333D] dark:hover:bg-white text-[#F9FAFB] dark:text-[#101216] font-medium text-xs sm:text-[13px] py-3.5 px-4 rounded-full flex items-center justify-center gap-2 cursor-pointer transition-all"
               >
-                <SparkleIcon className="w-3.5 h-3.5 text-emerald-400 dark:text-emerald-600 shrink-0" />
+                <SparkleIcon className="w-3.5 h-3.5 text-emerald-400 dark:text-emerald-700 shrink-0" />
                 <span>Leave &amp; Regularization</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setActiveTab('history')}
-                className="w-full bg-white dark:bg-[#141416] hover:bg-[#F5F5F7] dark:hover:bg-[#1C1C20] text-[#1D1D1F] dark:text-[#F5F5F7] font-medium text-xs py-3 px-3 rounded-full border border-black/[0.08] dark:border-white/[0.1] flex items-center justify-center gap-1.5 cursor-pointer transition-all"
+                className="w-full bg-[#F9FAFB] dark:bg-[#171A20] hover:bg-slate-200/70 dark:hover:bg-[#20242C] text-[#1E2229] dark:text-[#E6E8EC] font-medium text-xs sm:text-[13px] py-3.5 px-4 rounded-full border border-slate-200/90 dark:border-white/[0.1] flex items-center justify-center gap-2 cursor-pointer transition-all"
               >
-                <HistoryIcon className="w-3.5 h-3.5 text-[#6E6E73] dark:text-[#A1A1AA] shrink-0" />
+                <HistoryIcon className="w-3.5 h-3.5 text-[#5B6270] dark:text-[#9CA3AF] shrink-0" />
                 <span>Attendance History</span>
               </button>
             </div>
@@ -672,34 +672,34 @@ export default function EmployeeMobileApp({ user, onLogout }) {
             {/* Policy Summary */}
             <div className="space-y-3 pt-1">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+                <h3 className="text-sm sm:text-base font-semibold tracking-tight text-[#1E2229] dark:text-[#F3F4F6]">
                   Today&apos;s policy
                 </h3>
-                <span className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-full px-3 py-1 text-[11px] font-mono text-[#6E6E73] dark:text-[#A1A1AA] flex items-center gap-1.5">
+                <span className="bg-[#F9FAFB] dark:bg-[#171A20] border border-slate-200/90 dark:border-white/[0.08] rounded-full px-3 py-1 text-[11px] font-mono text-[#5B6270] dark:text-[#9CA3AF] flex items-center gap-1.5">
                   <CalendarIcon className="w-3 h-3 text-emerald-700 dark:text-emerald-400" />
                   <span>{formattedDate}</span>
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4">
-                  <div className="text-[11px] text-[#6E6E73] dark:text-[#A1A1AA] flex items-center gap-1.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="bg-[#F9FAFB] dark:bg-[#171A20] border border-slate-200/90 dark:border-white/[0.08] rounded-2xl p-4 sm:p-5">
+                  <div className="text-xs text-[#5B6270] dark:text-[#9CA3AF] flex items-center gap-1.5">
                     <ClockIcon className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
                     <span>Check-In Window</span>
                   </div>
-                  <div className="font-mono font-semibold text-xs text-[#1D1D1F] dark:text-[#F5F5F7] mt-2">
+                  <div className="font-mono font-semibold text-xs sm:text-sm text-[#1E2229] dark:text-[#F3F4F6] mt-2">
                     {formatTime12(policy.window_start)} – {formatTime12(policy.window_end)}
                   </div>
                 </div>
 
-                <div className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4">
-                  <div className="text-[11px] text-[#6E6E73] dark:text-[#A1A1AA] flex items-center gap-1.5">
+                <div className="bg-[#F9FAFB] dark:bg-[#171A20] border border-slate-200/90 dark:border-white/[0.08] rounded-2xl p-4 sm:p-5">
+                  <div className="text-xs text-[#5B6270] dark:text-[#9CA3AF] flex items-center gap-1.5">
                     <PinIcon className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
                     <span>Allowed Radius</span>
                   </div>
-                  <div className="font-mono font-semibold text-xs text-[#1D1D1F] dark:text-[#F5F5F7] mt-2 flex items-center justify-between">
+                  <div className="font-mono font-semibold text-xs sm:text-sm text-[#1E2229] dark:text-[#F3F4F6] mt-2 flex items-center justify-between">
                     <span>{policy.radius_meters} m</span>
-                    <span className="text-[10px] font-sans font-medium text-emerald-700 dark:text-emerald-400">
+                    <span className="text-[11px] font-sans font-medium text-emerald-700 dark:text-emerald-400">
                       {todayRecord ? 'Present' : 'Ready'}
                     </span>
                   </div>
@@ -710,7 +710,7 @@ export default function EmployeeMobileApp({ user, onLogout }) {
             {/* Recent Activity */}
             <div className="space-y-3 pt-1">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+                <h3 className="text-sm sm:text-base font-semibold tracking-tight text-[#1E2229] dark:text-[#F3F4F6]">
                   Recent activity
                 </h3>
                 <button
@@ -723,7 +723,7 @@ export default function EmployeeMobileApp({ user, onLogout }) {
               </div>
 
               {loading ? (
-                <div className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4 text-xs text-[#6E6E73] dark:text-[#A1A1AA]">
+                <div className="bg-[#F9FAFB] dark:bg-[#171A20] border border-slate-200/90 dark:border-white/[0.08] rounded-2xl p-4 text-xs sm:text-sm text-[#5B6270] dark:text-[#9CA3AF]">
                   Loading activity...
                 </div>
               ) : (
@@ -731,20 +731,20 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                   {!todayRecord && (
                     <div
                       onClick={() => setActiveTab('mark')}
-                      className="bg-white dark:bg-[#141416] hover:bg-[#F5F5F7]/70 dark:hover:bg-[#1C1C20] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-3.5 flex items-center justify-between cursor-pointer transition-colors"
+                      className="bg-[#F9FAFB] dark:bg-[#171A20] hover:bg-slate-200/50 dark:hover:bg-[#20242C] border border-slate-200/90 dark:border-white/[0.08] rounded-2xl p-4 flex items-center justify-between cursor-pointer transition-colors"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" />
                         <div>
-                          <div className="font-medium text-xs sm:text-sm text-[#1D1D1F] dark:text-[#F5F5F7]">
+                          <div className="font-medium text-xs sm:text-sm text-[#1E2229] dark:text-[#F3F4F6]">
                             Attendance pending today
                           </div>
-                          <div className="text-[11px] text-[#6E6E73] dark:text-[#A1A1AA] mt-0.5">
+                          <div className="text-[11px] sm:text-xs text-[#5B6270] dark:text-[#9CA3AF] mt-0.5">
                             Tap to check in · {currentTime}
                           </div>
                         </div>
                       </div>
-                      <span className="text-[#86868B] dark:text-[#71717A] text-sm">›</span>
+                      <span className="text-[#6E7685] dark:text-[#8E95A2] text-sm">›</span>
                     </div>
                   )}
 
@@ -752,29 +752,29 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                     <div
                       key={rec.id}
                       onClick={() => setActiveTab('history')}
-                      className="bg-white dark:bg-[#141416] hover:bg-[#F5F5F7]/70 dark:hover:bg-[#1C1C20] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-3.5 flex items-center justify-between cursor-pointer transition-colors"
+                      className="bg-[#F9FAFB] dark:bg-[#171A20] hover:bg-slate-200/50 dark:hover:bg-[#20242C] border border-slate-200/90 dark:border-white/[0.08] rounded-2xl p-4 flex items-center justify-between cursor-pointer transition-colors"
                     >
                       <div className="flex items-center gap-3">
                         <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shrink-0" />
                         <div>
-                          <div className="font-medium text-xs sm:text-sm text-[#1D1D1F] dark:text-[#F5F5F7]">
+                          <div className="font-medium text-xs sm:text-sm text-[#1E2229] dark:text-[#F3F4F6]">
                             {String(rec.attendance_date).slice(0, 10) ===
                             now.toISOString().slice(0, 10)
                               ? 'Checked in today'
                               : `Check-in (${String(rec.attendance_date).slice(0, 10)})`}
                           </div>
-                          <div className="text-[11px] text-[#6E6E73] dark:text-[#A1A1AA] mt-0.5">
+                          <div className="text-[11px] sm:text-xs text-[#5B6270] dark:text-[#9CA3AF] mt-0.5">
                             {formatTime12(rec.check_in_time)} · {rec.distance_meters}m
                           </div>
                         </div>
                       </div>
-                      <span className="text-[#86868B] dark:text-[#71717A] text-sm">›</span>
+                      <span className="text-[#6E7685] dark:text-[#8E95A2] text-sm">›</span>
                     </div>
                   ))}
                 </div>
               )}
 
-              <div className="bg-white dark:bg-[#141416] border border-black/[0.06] dark:border-white/[0.08] rounded-2xl px-4 py-3 text-xs text-[#424245] dark:text-[#B4B4BC] flex items-center gap-2.5">
+              <div className="bg-[#F9FAFB] dark:bg-[#171A20] border border-slate-200/90 dark:border-white/[0.08] rounded-2xl px-4 py-3.5 text-xs sm:text-[13px] text-[#4B5260] dark:text-[#B4BAC5] flex items-center gap-2.5">
                 <ShieldIcon className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                 <span>Location and camera are used only during active check-in.</span>
               </div>
@@ -785,15 +785,15 @@ export default function EmployeeMobileApp({ user, onLogout }) {
         {/* LEAVE & REGULARIZATION REQUESTS TAB */}
         {activeTab === 'leave' && (
           <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-black/[0.06] dark:border-white/[0.08] pb-3.5">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-300/70 dark:border-white/[0.08] pb-3.5">
               <div>
                 <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                   Smart Request Assistant
                 </div>
-                <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] mt-0.5">
+                <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#1E2229] dark:text-[#F3F4F6] mt-0.5">
                   Leave &amp; Regularization
                 </h2>
-                <p className="text-xs sm:text-sm text-[#6E6E73] dark:text-[#A1A1AA] mt-0.5">
+                <p className="text-xs sm:text-sm text-[#5B6270] dark:text-[#9CA3AF] mt-0.5">
                   Pick a reason tag or type a brief note to generate a ready-to-send request.
                 </p>
               </div>
@@ -802,7 +802,7 @@ export default function EmployeeMobileApp({ user, onLogout }) {
             {/* Composer Card */}
             <form
               onSubmit={handleGenerateLeaveDraft}
-              className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4 sm:p-5 space-y-4 shadow-2xs"
+              className="bg-[#F9FAFB] dark:bg-[#171A20] border border-slate-200/90 dark:border-white/[0.08] rounded-3xl p-4 sm:p-6 space-y-4 shadow-2xs"
             >
               <div className="flex flex-wrap gap-2">
                 {QUICK_LEAVE_TAGS.map((tag) => {
@@ -812,10 +812,10 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                       key={tag}
                       type="button"
                       onClick={() => setSelectedTag(active ? '' : tag)}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer border ${
                         active
-                          ? 'bg-[#1D1D1F] dark:bg-white text-white dark:text-[#0B0B0C] border-transparent'
-                          : 'bg-[#F5F5F7] dark:bg-[#1C1C20] text-[#424245] dark:text-[#D4D4D8] border-black/[0.06] dark:border-white/[0.08] hover:border-black/[0.15] dark:hover:border-white/[0.2]'
+                          ? 'bg-[#1E2229] dark:bg-[#E6E8EC] text-[#F9FAFB] dark:text-[#101216] border-[#1E2229] dark:border-[#E6E8EC]'
+                          : 'bg-slate-100/90 dark:bg-[#20242C] text-[#4B5260] dark:text-[#B4BAC5] border-slate-200/90 dark:border-white/[0.08] hover:border-slate-300'
                       }`}
                     >
                       {tag}
@@ -824,153 +824,150 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                 })}
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-2.5">
-                <input
-                  type="text"
-                  maxLength={140}
+              <div className="space-y-1.5">
+                <label className="block text-xs font-medium text-[#4B5260] dark:text-[#B4BAC5]">
+                  Brief Note / Dates / Details
+                </label>
+                <textarea
+                  rows={3}
                   value={keywords}
                   onChange={(e) => setKeywords(e.target.value)}
-                  placeholder="e.g. fever for 2 days tomorrow or 15m late due to traffic"
-                  className="flex-1 bg-[#F5F5F7] dark:bg-[#1C1C20] border border-black/[0.08] dark:border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-[#1D1D1F] dark:text-[#F5F5F7] placeholder-[#86868B] focus:outline-none focus:ring-2 focus:ring-emerald-600/30"
+                  placeholder="e.g. fever today, need leave for 1 day or missed check-in at 9:45 AM..."
+                  className="w-full rounded-2xl bg-white/80 dark:bg-[#111317] border border-slate-200/90 dark:border-white/[0.1] px-3.5 py-2.5 text-xs sm:text-sm text-[#1E2229] dark:text-[#E6E8EC] placeholder:text-[#7C8494] dark:placeholder:text-[#717886] focus:outline-none focus:ring-2 focus:ring-emerald-600/30"
                 />
-                <button
-                  type="submit"
-                  disabled={generatingDraft || (!selectedTag && !keywords.trim())}
-                  className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-xs sm:text-sm px-5 py-2.5 rounded-xl flex items-center justify-center gap-2 shrink-0 cursor-pointer transition-colors"
-                >
-                  <SparkleIcon className="w-4 h-4" />
-                  <span>{generatingDraft ? 'Drafting...' : 'Write AI'}</span>
-                </button>
               </div>
 
               {leaveFeedback.text && (
                 <div
-                  role="status"
-                  className={`rounded-xl px-3.5 py-2.5 text-xs border ${
+                  className={`rounded-2xl px-3.5 py-2.5 text-xs sm:text-[13px] font-medium border ${
                     leaveFeedback.type === 'success'
-                      ? 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border-emerald-600/20'
-                      : 'bg-rose-500/10 text-rose-800 dark:text-rose-300 border-rose-600/20'
+                      ? 'bg-emerald-500/12 text-emerald-800 dark:text-emerald-300 border-emerald-600/20'
+                      : 'bg-rose-500/12 text-rose-800 dark:text-rose-300 border-rose-600/20'
                   }`}
                 >
                   {leaveFeedback.text}
                 </div>
               )}
 
-              {/* Editable Draft Preview */}
-              {leaveDraft && (
-                <div className="pt-3 border-t border-black/[0.06] dark:border-white/[0.08] space-y-3">
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    <div>
-                      <label className="block text-[11px] text-[#6E6E73] dark:text-[#A1A1AA] mb-1">
-                        Request Type
-                      </label>
-                      <input
-                        type="text"
-                        value={leaveDraft.request_type || ''}
-                        onChange={(e) =>
-                          setLeaveDraft({ ...leaveDraft, request_type: e.target.value })
-                        }
-                        className="w-full bg-[#F5F5F7] dark:bg-[#1C1C20] border border-black/[0.08] dark:border-white/[0.1] rounded-xl px-3 py-2 text-xs text-[#1D1D1F] dark:text-[#F5F5F7]"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] text-[#6E6E73] dark:text-[#A1A1AA] mb-1">
-                        From Date
-                      </label>
-                      <input
-                        type="date"
-                        value={leaveDraft.from_date || ''}
-                        onChange={(e) =>
-                          setLeaveDraft({ ...leaveDraft, from_date: e.target.value })
-                        }
-                        className="w-full bg-[#F5F5F7] dark:bg-[#1C1C20] border border-black/[0.08] dark:border-white/[0.1] rounded-xl px-3 py-2 text-xs text-[#1D1D1F] dark:text-[#F5F5F7]"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] text-[#6E6E73] dark:text-[#A1A1AA] mb-1">
-                        To Date
-                      </label>
-                      <input
-                        type="date"
-                        value={leaveDraft.to_date || ''}
-                        onChange={(e) =>
-                          setLeaveDraft({ ...leaveDraft, to_date: e.target.value })
-                        }
-                        className="w-full bg-[#F5F5F7] dark:bg-[#1C1C20] border border-black/[0.08] dark:border-white/[0.1] rounded-xl px-3 py-2 text-xs text-[#1D1D1F] dark:text-[#F5F5F7]"
-                      />
-                    </div>
-                  </div>
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="submit"
+                  disabled={generatingDraft}
+                  className="bg-[#1E2229] dark:bg-[#E6E8EC] hover:bg-[#2D333D] dark:hover:bg-white disabled:opacity-60 text-[#F9FAFB] dark:text-[#101216] text-xs sm:text-[13px] font-medium px-5 py-2.5 rounded-full inline-flex items-center gap-1.5 cursor-pointer transition-all"
+                >
+                  <SparkleIcon className="w-3.5 h-3.5" />
+                  <span>{generatingDraft ? 'Generating Draft...' : 'Generate Draft'}</span>
+                </button>
+              </div>
+            </form>
 
+            {/* Draft Preview Card */}
+            {leaveDraft && (
+              <div className="bg-[#F9FAFB] dark:bg-[#171A20] border border-emerald-600/25 dark:border-emerald-500/25 rounded-3xl p-4 sm:p-6 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-semibold">
+                    Draft Ready
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setLeaveDraft(null)}
+                    className="text-xs text-[#5B6270] dark:text-[#9CA3AF] hover:underline cursor-pointer"
+                  >
+                    Discard
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] text-[#6E6E73] dark:text-[#A1A1AA] mb-1">
+                    <label className="block text-[11px] font-medium text-[#5B6270] dark:text-[#9CA3AF] mb-1">
+                      Request Type
+                    </label>
+                    <input
+                      type="text"
+                      value={leaveDraft.request_type || ''}
+                      onChange={(e) =>
+                        setLeaveDraft({ ...leaveDraft, request_type: e.target.value })
+                      }
+                      className="w-full rounded-xl bg-white/80 dark:bg-[#111317] border border-slate-200/90 dark:border-white/[0.1] px-3 py-2 text-xs sm:text-sm text-[#1E2229] dark:text-[#E6E8EC]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-[#5B6270] dark:text-[#9CA3AF] mb-1">
                       Subject
                     </label>
                     <input
                       type="text"
                       value={leaveDraft.subject || ''}
-                      onChange={(e) =>
-                        setLeaveDraft({ ...leaveDraft, subject: e.target.value })
-                      }
-                      className="w-full bg-[#F5F5F7] dark:bg-[#1C1C20] border border-black/[0.08] dark:border-white/[0.1] rounded-xl px-3 py-2 text-xs sm:text-sm text-[#1D1D1F] dark:text-[#F5F5F7]"
+                      onChange={(e) => setLeaveDraft({ ...leaveDraft, subject: e.target.value })}
+                      className="w-full rounded-xl bg-white/80 dark:bg-[#111317] border border-slate-200/90 dark:border-white/[0.1] px-3 py-2 text-xs sm:text-sm text-[#1E2229] dark:text-[#E6E8EC]"
                     />
-                  </div>
-
-                  <div>
-                    <label className="block text-[11px] text-[#6E6E73] dark:text-[#A1A1AA] mb-1">
-                      Application Message
-                    </label>
-                    <textarea
-                      rows={4}
-                      value={leaveDraft.body || ''}
-                      onChange={(e) =>
-                        setLeaveDraft({ ...leaveDraft, body: e.target.value })
-                      }
-                      className="w-full bg-[#F5F5F7] dark:bg-[#1C1C20] border border-black/[0.08] dark:border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-[#1D1D1F] dark:text-[#F5F5F7] leading-relaxed"
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-end gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => setLeaveDraft(null)}
-                      className="px-4 py-2 rounded-full text-xs font-medium text-[#6E6E73] dark:text-[#A1A1AA] hover:bg-[#F5F5F7] dark:hover:bg-[#1C1C20] cursor-pointer"
-                    >
-                      Discard
-                    </button>
-                    <button
-                      type="button"
-                      disabled={submittingLeave}
-                      onClick={handleSubmitLeaveToAdmin}
-                      className="bg-[#1D1D1F] dark:bg-white hover:bg-[#333336] dark:hover:bg-[#E4E4E7] disabled:opacity-50 text-white dark:text-[#0B0B0C] font-medium text-xs px-5 py-2.5 rounded-full cursor-pointer transition-colors"
-                    >
-                      {submittingLeave ? 'Sending...' : 'Send to Admin'}
-                    </button>
                   </div>
                 </div>
-              )}
-            </form>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-medium text-[#5B6270] dark:text-[#9CA3AF] mb-1">
+                      From Date
+                    </label>
+                    <input
+                      type="date"
+                      value={leaveDraft.from_date || ''}
+                      onChange={(e) =>
+                        setLeaveDraft({ ...leaveDraft, from_date: e.target.value })
+                      }
+                      className="w-full rounded-xl bg-white/80 dark:bg-[#111317] border border-slate-200/90 dark:border-white/[0.1] px-3 py-2 text-xs sm:text-sm text-[#1E2229] dark:text-[#E6E8EC]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-[#5B6270] dark:text-[#9CA3AF] mb-1">
+                      To Date
+                    </label>
+                    <input
+                      type="date"
+                      value={leaveDraft.to_date || ''}
+                      onChange={(e) => setLeaveDraft({ ...leaveDraft, to_date: e.target.value })}
+                      className="w-full rounded-xl bg-white/80 dark:bg-[#111317] border border-slate-200/90 dark:border-white/[0.1] px-3 py-2 text-xs sm:text-sm text-[#1E2229] dark:text-[#E6E8EC]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-medium text-[#5B6270] dark:text-[#9CA3AF] mb-1">
+                    Reason / Message
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={leaveDraft.reason || ''}
+                    onChange={(e) => setLeaveDraft({ ...leaveDraft, reason: e.target.value })}
+                    className="w-full rounded-xl bg-white/80 dark:bg-[#111317] border border-slate-200/90 dark:border-white/[0.1] px-3 py-2 text-xs sm:text-sm text-[#1E2229] dark:text-[#E6E8EC]"
+                  />
+                </div>
+
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    disabled={submittingLeave}
+                    onClick={handleSubmitLeaveToAdmin}
+                    className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs sm:text-[13px] font-medium px-5 py-2.5 rounded-full cursor-pointer transition-all"
+                  >
+                    {submittingLeave ? 'Submitting...' : 'Submit Request'}
+                  </button>
+                </div>
+              </div>
+            )}
 
             {/* Submitted Requests List */}
             <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
-                  My Requests
-                </h3>
-                <button
-                  type="button"
-                  onClick={loadMyLeaves}
-                  className="text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
-                >
-                  Refresh
-                </button>
-              </div>
+              <h3 className="text-sm sm:text-base font-semibold tracking-tight text-[#1E2229] dark:text-[#F3F4F6]">
+                My Requests
+              </h3>
 
               {loadingLeaves ? (
-                <div className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4 text-xs text-[#6E6E73] dark:text-[#A1A1AA]">
+                <div className="bg-[#F9FAFB] dark:bg-[#171A20] border border-slate-200/90 dark:border-white/[0.08] rounded-2xl p-4 text-xs sm:text-sm text-[#5B6270] dark:text-[#9CA3AF]">
                   Loading requests...
                 </div>
               ) : myLeaves.length === 0 ? (
-                <div className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4 text-xs text-[#6E6E73] dark:text-[#A1A1AA]">
+                <div className="bg-[#F9FAFB] dark:bg-[#171A20] border border-slate-200/90 dark:border-white/[0.08] rounded-2xl p-4 text-xs sm:text-sm text-[#5B6270] dark:text-[#9CA3AF]">
                   No leave or regularization requests submitted yet.
                 </div>
               ) : (
@@ -978,26 +975,29 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                   {myLeaves.map((item) => (
                     <div
                       key={item.id}
-                      className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4 flex items-start justify-between gap-3"
+                      className="bg-[#F9FAFB] dark:bg-[#171A20] border border-slate-200/90 dark:border-white/[0.08] rounded-2xl p-4 space-y-1.5"
                     >
-                      <div className="min-w-0">
-                        <div className="text-xs sm:text-sm font-medium text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-xs sm:text-sm text-[#1E2229] dark:text-[#F3F4F6]">
                           {item.subject || item.request_type || 'Request'}
-                        </div>
-                        <div className="text-[11px] font-mono text-[#6E6E73] dark:text-[#A1A1AA] mt-0.5">
-                          {item.request_type} · {String(item.from_date || '').slice(0, 10)}
-                          {item.to_date && item.to_date !== item.from_date
-                            ? ` to ${String(item.to_date).slice(0, 10)}`
-                            : ''}
-                        </div>
+                        </span>
+                        <span
+                          className={`text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-full border font-semibold ${statusBadgeStyle(
+                            item.status
+                          )}`}
+                        >
+                          {item.status || 'Pending'}
+                        </span>
                       </div>
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium border shrink-0 capitalize ${statusBadgeStyle(
-                          item.status
-                        )}`}
-                      >
-                        {item.status || 'Pending'}
-                      </span>
+                      <div className="text-[11px] sm:text-xs font-mono text-[#5B6270] dark:text-[#9CA3AF]">
+                        {item.request_type} · {String(item.from_date || '').slice(0, 10)} →{' '}
+                        {String(item.to_date || '').slice(0, 10)}
+                      </div>
+                      {item.reason && (
+                        <p className="text-xs sm:text-[13px] text-[#4B5260] dark:text-[#B4BAC5] pt-0.5 leading-relaxed">
+                          {item.reason}
+                        </p>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -1009,21 +1009,21 @@ export default function EmployeeMobileApp({ user, onLogout }) {
         {/* HISTORY TAB */}
         {activeTab === 'history' && (
           <div className="space-y-4">
-            <div className="border-b border-black/[0.06] dark:border-white/[0.08] pb-3">
-              <h2 className="text-xl font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+            <div className="border-b border-slate-300/70 dark:border-white/[0.08] pb-3.5">
+              <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#1E2229] dark:text-[#F3F4F6]">
                 Attendance History
               </h2>
-              <p className="text-xs text-[#6E6E73] dark:text-[#A1A1AA] mt-0.5">
-                Your recent check-in logs and distance verification.
+              <p className="text-xs sm:text-sm text-[#5B6270] dark:text-[#9CA3AF] mt-0.5">
+                Your recent verified check-ins and distance logs.
               </p>
             </div>
 
             {loading ? (
-              <div className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4 text-xs text-[#6E6E73] dark:text-[#A1A1AA]">
+              <div className="bg-[#F9FAFB] dark:bg-[#171A20] border border-slate-200/90 dark:border-white/[0.08] rounded-2xl p-5 text-xs sm:text-sm text-[#5B6270] dark:text-[#9CA3AF]">
                 Loading history...
               </div>
             ) : records.length === 0 ? (
-              <div className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4 text-xs text-[#6E6E73] dark:text-[#A1A1AA]">
+              <div className="bg-[#F9FAFB] dark:bg-[#171A20] border border-slate-200/90 dark:border-white/[0.08] rounded-2xl p-5 text-xs sm:text-sm text-[#5B6270] dark:text-[#9CA3AF]">
                 No attendance records found yet.
               </div>
             ) : (
@@ -1031,17 +1031,28 @@ export default function EmployeeMobileApp({ user, onLogout }) {
                 {records.map((rec) => (
                   <div
                     key={rec.id}
-                    className="bg-white dark:bg-[#141416] border border-black/[0.07] dark:border-white/[0.08] rounded-2xl p-4 flex items-center justify-between gap-3"
+                    className="bg-[#F9FAFB] dark:bg-[#171A20] border border-slate-200/90 dark:border-white/[0.08] rounded-2xl p-4 flex items-center justify-between gap-3"
                   >
-                    <div>
-                      <div className="text-xs sm:text-sm font-medium text-[#1D1D1F] dark:text-[#F5F5F7]">
-                        {String(rec.attendance_date).slice(0, 10)}
-                      </div>
-                      <div className="text-[11px] font-mono text-[#6E6E73] dark:text-[#A1A1AA] mt-0.5">
-                        {formatTime12(rec.check_in_time)} · {rec.distance_meters}m from campus
+                    <div className="flex items-center gap-3 min-w-0">
+                      {rec.selfie_url ? (
+                        <img
+                          src={rec.selfie_url}
+                          alt="Selfie"
+                          className="w-11 h-11 rounded-xl object-cover border border-slate-200 dark:border-white/[0.1] shrink-0"
+                        />
+                      ) : (
+                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shrink-0" />
+                      )}
+                      <div className="min-w-0">
+                        <div className="font-medium text-xs sm:text-sm text-[#1E2229] dark:text-[#F3F4F6] truncate">
+                          {String(rec.attendance_date).slice(0, 10)} · {formatTime12(rec.check_in_time)}
+                        </div>
+                        <div className="text-[11px] sm:text-xs font-mono text-[#5B6270] dark:text-[#9CA3AF] mt-0.5 truncate">
+                          {rec.ref_code} · {rec.distance_meters}m
+                        </div>
                       </div>
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 capitalize">
+                    <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 shrink-0">
                       {rec.status || 'Present'}
                     </span>
                   </div>
@@ -1052,76 +1063,67 @@ export default function EmployeeMobileApp({ user, onLogout }) {
         )}
 
         {/* PROFILE TAB */}
-        {activeTab === 'profile' && (
-          <EmployeeProfile
-            user={user}
-            records={records}
-            onLogout={onLogout}
-            onBackHome={() => setActiveTab('home')}
-            onOpenAttendance={() => setActiveTab('mark')}
-          />
-        )}
+        {activeTab === 'profile' && <EmployeeProfile user={user} onLogout={onLogout} />}
       </main>
 
-      {/* Mobile Floating Dock Navigation (Twitter-style Center Camera: Home, Requests, [Camera], History, Profile) */}
+      {/* Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-3 inset-x-0 z-20 px-4 pointer-events-none"
+        className="md:hidden fixed bottom-0 inset-x-0 z-20 bg-[#F4F5F7]/92 dark:bg-[#101216]/92 backdrop-blur-xl border-t border-slate-300/70 dark:border-white/[0.08] px-3 py-2"
       >
-        <div className="max-w-md mx-auto pointer-events-auto relative bg-white/95 dark:bg-[#141416]/95 backdrop-blur-xl border border-black/[0.08] dark:border-white/[0.1] rounded-full shadow-[0_12px_30px_-8px_rgba(0,0,0,0.18)] dark:shadow-[0_14px_34px_-8px_rgba(0,0,0,0.8)] px-2 py-1.5">
-          <div className="grid grid-cols-5 items-center">
-            {LEFT_NAV_ITEMS.map(({ id, label, Icon }) => {
-              const isActive = activeTab === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setActiveTab(id)}
-                  className={`flex flex-col items-center justify-center py-1 rounded-2xl text-[10px] font-medium cursor-pointer transition-colors ${
-                    isActive
-                      ? 'text-emerald-700 dark:text-emerald-400'
-                      : 'text-[#6E6E73] dark:text-[#A1A1AA]'
-                  }`}
-                >
-                  <Icon className="w-4 h-4 mb-0.5" />
-                  <span>{label}</span>
-                </button>
-              );
-            })}
-
-            {/* Center Floating Camera Button */}
-            <div className="flex items-center justify-center">
+        <div className="max-w-md mx-auto grid grid-cols-5 items-center gap-1">
+          {ALL_NAV_ITEMS.slice(0, 2).map(({ id, label, Icon }) => {
+            const isActive = activeTab === id;
+            return (
               <button
+                key={id}
                 type="button"
-                onClick={() => setActiveTab('mark')}
-                aria-label="Mark attendance camera"
-                className={`-mt-6 w-14 h-14 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white border-[3px] border-[#FAFAFA] dark:border-[#0B0B0C] shadow-[0_8px_20px_-4px_rgba(5,150,105,0.65)] flex items-center justify-center cursor-pointer transition-all ${
-                  activeTab === 'mark' ? 'ring-2 ring-emerald-500 scale-105' : ''
+                onClick={() => setActiveTab(id)}
+                className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-medium transition-colors cursor-pointer ${
+                  isActive
+                    ? 'text-[#1E2229] dark:text-[#F3F4F6] font-semibold'
+                    : 'text-[#5B6270] dark:text-[#9CA3AF]'
                 }`}
               >
-                <CameraIcon className="w-6 h-6" />
+                <Icon className="w-4 h-4 mb-0.5" />
+                <span>{label}</span>
               </button>
-            </div>
+            );
+          })}
 
-            {RIGHT_NAV_ITEMS.map(({ id, label, Icon }) => {
-              const isActive = activeTab === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setActiveTab(id)}
-                  className={`flex flex-col items-center justify-center py-1 rounded-2xl text-[10px] font-medium cursor-pointer transition-colors ${
-                    isActive
-                      ? 'text-emerald-700 dark:text-emerald-400'
-                      : 'text-[#6E6E73] dark:text-[#A1A1AA]'
-                  }`}
-                >
-                  <Icon className="w-4 h-4 mb-0.5" />
-                  <span>{label}</span>
-                </button>
-              );
-            })}
+          <div className="flex justify-center">
+            <button
+              type="button"
+              onClick={() => setActiveTab('mark')}
+              aria-label="Mark attendance camera"
+              className={`w-12 h-12 -mt-5 rounded-full flex items-center justify-center shadow-md transition-all cursor-pointer ${
+                activeTab === 'mark'
+                  ? 'bg-emerald-700 text-white ring-4 ring-emerald-500/25'
+                  : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+              }`}
+            >
+              <CameraIcon className="w-5 h-5" />
+            </button>
           </div>
+
+          {ALL_NAV_ITEMS.slice(2).map(({ id, label, Icon }) => {
+            const isActive = activeTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setActiveTab(id)}
+                className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-medium transition-colors cursor-pointer ${
+                  isActive
+                    ? 'text-[#1E2229] dark:text-[#F3F4F6] font-semibold'
+                    : 'text-[#5B6270] dark:text-[#9CA3AF]'
+                }`}
+              >
+                <Icon className="w-4 h-4 mb-0.5" />
+                <span>{label}</span>
+              </button>
+            );
+          })}
         </div>
       </nav>
     </div>
