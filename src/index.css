@@ -1,7 +1,9 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
+
 @keyframes floatSlow {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0px);
   }
   50% {
@@ -10,7 +12,8 @@
 }
 
 @keyframes floatBadgeA {
-  0%, 100% {
+  0%,
+  100% {
     transform: translate3d(0, 0px, 0) rotate(-2deg);
   }
   50% {
@@ -19,7 +22,8 @@
 }
 
 @keyframes floatBadgeB {
-  0%, 100% {
+  0%,
+  100% {
     transform: translate3d(0, 0px, 0) rotate(1deg);
   }
   50% {
@@ -28,7 +32,8 @@
 }
 
 @keyframes blobPulse {
-  0%, 100% {
+  0%,
+  100% {
     transform: scale(1) rotate(0deg);
   }
   50% {
